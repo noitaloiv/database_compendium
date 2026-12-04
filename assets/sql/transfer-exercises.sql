@@ -1,5 +1,5 @@
 -- Starter data for the transfer exercises in chapters 12–15.
--- Run this file in a separate, disposable SQLite database.
+-- Run this file in a SQLite database.
 
 PRAGMA foreign_keys = ON;
 
@@ -131,7 +131,7 @@ INSERT INTO Reservation VALUES
 
 COMMIT;
 
--- Kontroll: ConferenceSession 3 rader, Book 4 rader, Appointment 4 rader.
+-- Kontroll: ConferenceSession 3 rader, Book 4 rader, Appointment 6 rader.
 SELECT COUNT(*) AS SessionCount FROM ConferenceSession;
 SELECT COUNT(*) AS BookCount FROM Book;
 SELECT COUNT(*) AS AppointmentCount FROM Appointment;
