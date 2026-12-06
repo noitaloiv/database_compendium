@@ -23,7 +23,7 @@ Arbeta med ett steg i taget. Formulera gärna ett eget svar innan du öppnar lö
 
 Museet beskriver sitt behov så här:
 
-> En visning är ett bestämt tillfälle med starttid, titel och ett maximalt antal platser. Varje visning leds av en guide. En besökare kan boka flera platser på en visning, men har högst en bokning per visning. Samma besökare kan boka flera olika visningar. Vi vill kunna se deltagare och antal bokade platser för varje visning, även innan någon har bokat den.
+> En visning är ett bestämt tillfälle med starttid, titel och ett maximalt antal platser. Varje visning leds av en guide. En besökare kan boka flera platser på en visning, men har högst en bokning per visning. Samma besökare kan boka flera olika visningar. Vi vill kunna se vilka besökare som har bokat och hur många platser som har bokats för varje visning, även innan någon har bokat den.
 
 Vi avgränsar bort betalningar, avbokningshistorik och individuella namn på samtliga medföljande. <code>Visitor</code> betecknar här den registrerade bokande besökaren, inte varje person som följer med. Den definitionen förklarar senare varför en bokningsrad kan ange fler än en plats.
 
@@ -75,7 +75,7 @@ En rad gäller en besökares bokning på en visning. Enligt regeln om högst en 
 
 Visningens titel, starttid, kapacitet och tilldelade guide bestäms av `TourID`, medan besökarens namn bestäms av `VisitorID`. Antalet bokade platser, `Seats`, behöver däremot båda identifierarna: vi måste veta både vilken visning och vilken bokande besökare som avses.
 
-Guidens namn följer ett annat beroende, `GuideID → GuideName`. Namnet beskriver därför guiden och bör kunna ändras där, utan att samma aktuella namn behöver rättas på varje visning som guiden leder.
+Guidens namn bestäms av `GuideID` genom beroendet `GuideID → GuideName`. Eftersom `TourID` bestämmer `GuideID`, bestämmer `TourID` därmed också `GuideName` transitivt. Namnet beskriver guiden och bör kunna ändras där, utan att samma aktuella namn behöver rättas på varje visning som guiden leder.
 
 För att undvika partiella beroenden flyttas besökaruppgifter och visningsuppgifter från bokningsrelationen. För att undvika det transitiva beroendet via <code>GuideID</code> skiljs guidens namn från visningen. Det ger samma fyra relationer som begreppsanalysen pekade mot.
 </details>
@@ -185,6 +185,29 @@ ORDER BY t.TourID;
 ```
 
 Resultatet blir 101: 2, 102: 1 och 103: 0. På visning 101 finns två bokningsrader, även om den ena omfattar två platser och den andra en. Frågan räknar därför två bokningar, medan `SUM(Seats)` gav tre bokade platser. Visning 103 bevaras av `LEFT JOIN` och får `NULL` i bokningens kolumner; eftersom `COUNT(b.VisitorID)` inte räknar detta värde blir bokningsantalet noll. Både antalet och rubriken behöver alltså följa av vad vi avser att sammanfatta.
+
+</details>
+
+Återvänd nu till museets ursprungliga informationsbehov. Personalen vill se antalet **bokade platser för varje visning**, även när ingen har bokat. Kombinera de två föregående lösningsidéerna: bevara alla visningar och summera antalet platser i stället för att räkna bokningsrader.
+
+<details class="answer" markdown="1">
+<summary>Visa lösning och förväntat resultat</summary>
+
+```sql
+SELECT t.TourID, t.Title, COALESCE(SUM(b.Seats), 0) AS BookedSeats
+FROM Tour AS t
+LEFT JOIN Booking AS b ON b.TourID = t.TourID
+GROUP BY t.TourID, t.Title
+ORDER BY t.TourID;
+```
+
+| <code>TourID</code> | <code>Title</code> | <code>BookedSeats</code> |
+| --- | --- | ---: |
+| 101 | Textiles | 3 |
+| 102 | Silver | 2 |
+| 103 | Storage | 0 |
+
+För visning 103 finns ingen matchande bokning. `SUM(b.Seats)` ger då `NULL` och `COALESCE` väljer noll som ersättningsvärde. Det är motiverat här eftersom vi räknar platser i registrerade bokningar och `Seats` är obligatoriskt för varje bokning. En visning utan bokningar har alltså noll registrerade bokade platser. Det är inte ett generellt skäl att ersätta saknade uppgifter med noll: om exempelvis antalet platser vore okänt för en befintlig bokning skulle noll kunna ge en missvisande bild. Resultatet visar heller inte vilka personer som faktiskt kommer till visningen.
 
 </details>
 

@@ -48,11 +48,10 @@
     image.before(button);
     button.appendChild(image);
 
-    // The existing source link remains the no-JavaScript fallback.
+    // Keep the original SVG link available, even if the viewer fails.
+    // Its accessible name identifies the figure when navigating by links.
     sourceCaption.querySelectorAll('a[href$=".svg"]').forEach(function (link) {
-      var next = link.nextSibling;
-      if (next && next.nodeType === Node.TEXT_NODE) next.textContent = next.textContent.replace(/^\s*\./, "");
-      link.remove();
+      link.setAttribute("aria-label", "Visa " + name.toLowerCase() + " separat");
     });
     button.addEventListener("click", function () {
       opener = button;

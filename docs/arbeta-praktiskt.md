@@ -21,10 +21,9 @@ dig att skriva, pröva eller ändra SQL behöver du därför använda ett
 databashanteringssystem. I exemplen nedan används SQLite, eftersom hela
 övningsdatabasen kan ligga i en lokal fil och enkelt återställas.
 
-Du behöver inte skapa tabellerna på fri hand innan du kan börja. De flesta
-SQL-kapitel länkar till ett installationsskript som skapar rätt tabeller och
-exempelrader. Uppgiften anger vilket skript du ska använda och om du ska börja
-med en tom databas.
+Du behöver inte skapa tabellerna på fri hand innan du kan börja. De flesta SQL-kapitel länkar till ett installationsskript (`.sql`) som skapar rätt tabeller och exempelrader i en ny databasfil. Uppgiften anger vilket skript du ska använda.
+
+I Studium får du också färdiga övningsdatabaser (`.db`) för bland annat Open Workshop, Biblioteket och Inköpssystemet. En sådan fil öppnar du direkt med *Open Database* i DB Browser for SQLite, helst som en arbetskopia. Du behöver inte köra något installationsskript för att börja. Kompendiets exempel använder andra underlag, till exempel Nordic Brew. Håll dem i separata filer så att tabellerna stämmer med den uppgift du arbetar med. Följ Studiums guide **Kom igång med SQLite och DB Browser** för kursens färdiga databaser.
 
 ## Välj ett av två arbetssätt
 
@@ -40,8 +39,7 @@ Om du saknar ett sådant program kan du installera [DB Browser for SQLite](https
 1. Hämta SQL-filen som uppgiften länkar till.
 2. Skapa en ny databasfil i programmet, exempelvis `nordicbrew-lab.db`.
 3. Öppna programmets SQL-editor och läs in den hämtade `.sql`-filen.
-4. Kör hela skriptet. De avslutande kontrollfrågorna ska visa de radantal som
-   anges i filen.
+4. Kör hela skriptet. Vissa skript avslutas med kontrollfrågor som visar antal eller innehåll; andra skapar bara tabeller och exempelrader. Jämför tabellerna och deras innehåll med översikten nedan. I DB Browser kan du använda *Database Structure* för tabellerna och *Browse Data* för deras innehåll.
 5. Skriv och kör din egen SQL i editorn. Visa gärna resultatet i tabellform så
    att du kan jämföra det med din förutsägelse.
 
@@ -113,6 +111,7 @@ men det är inte en förutsättning för grundövningarna.
 | Kapitel eller uppgift | Fil | Förväntat startläge |
 | --- | --- | --- |
 | 12–15, 17 och valbar indexövning i 21 | [nordicbrew-minimal.sql]({{ '/assets/sql/nordicbrew-minimal.sql' | relative_url }}) | 3 kunder, 4 produkter, 3 beställningar, 4 orderrader |
+| 12.3, saknade värden | [null-intro.sql]({{ '/assets/sql/null-intro.sql' | relative_url }}) | 3 kontaktregistreringar i `Contact`, varav kund 31 har `NULL` som e-postadress; ingen avslutande kontrollfråga |
 | 12–15, andra verksamheter | [transfer-exercises.sql]({{ '/assets/sql/transfer-exercises.sql' | relative_url }}) | Bland annat 4 museiföremål, 3 programpunkter, 6 vårdbokningar och 4 böcker |
 | 16.12, eget tabellbygge | [rental-starter.sql]({{ '/assets/sql/rental-starter.sql' | relative_url }}) | <code>Equipment</code> utan rader; <code>Rental</code> bygger du själv |
 | 16.12, färdig lösning | [rental-solution.sql]({{ '/assets/sql/rental-solution.sql' | relative_url }}) | En utrustning och en uthyrning |
@@ -121,6 +120,8 @@ men det är inte en förutsättning för grundövningarna.
 | 18.1–18.5, Nordic Brews lager | [nordicbrew-transactions.sql]({{ '/assets/sql/nordicbrew-transactions.sql' | relative_url }}) | 2 lagerposter med 100 respektive 60 förpackningar; inga leveranser |
 | 18.6, kontoöverföring | [transaction-basics.sql]({{ '/assets/sql/transaction-basics.sql' | relative_url }}) | Kontosaldon 1000 och 500 |
 | 26, museifallet | [museum-case.sql]({{ '/assets/sql/museum-case.sql' | relative_url }}) | 2 guider, 3 besökare, 3 visningar och 3 bokningar |
+
+Startläget i tabellen beskriver vad som ska finnas i databasen, inte nödvändigtvis vad skriptets sista fråga visar. Om skriptet saknar en kontrollfråga kan du själv köra `SELECT * FROM Contact;` eller motsvarande fråga mot den tabell du vill undersöka.
 
 Använd olika databasfiler för dessa underlag. Två startfiler kan använda samma
 tabellnamn med olika kolumner, exempelvis <code>Artifact</code>. Att blanda dem gör därför

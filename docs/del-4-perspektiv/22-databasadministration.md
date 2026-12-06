@@ -127,7 +127,7 @@ Detta ger en konkret koppling till kapitel 2: ett användargränssnitt kan för�
 
 <figure class="figure">
   <img src="{{ '/assets/images/anslutning-och-driftform.svg' | relative_url }}" alt="Två driftformer jämförs. I ett lokalt program anropar programkoden SQLite-biblioteket, som arbetar med databasfilen. I den andra formen skickar applikationen frågor via en anslutning till ett separat serverbaserat DBHS. I båda fallen används SQL och resultat går tillbaka till programmet." width="1000" height="620" loading="lazy" decoding="async">
-  <figcaption><strong>Figur 22.1.</strong> Var databashanteringen körs påverkar anslutning och driftansvar. Det ändrar inte automatiskt vad en kund, en order eller en främmande nyckel betyder.</figcaption>
+  <figcaption><strong>Figur 22.2.</strong> Var databashanteringen körs påverkar anslutning och driftansvar. Det ändrar inte automatiskt vad en kund, en order eller en främmande nyckel betyder. <a href="{{ '/assets/images/anslutning-och-driftform.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
 SQLite är ett bibliotek som kan köras inne i programmet. Ett serverbaserat DBHS är i stället en separat tjänst som applikationen ansluter till, lokalt eller över ett nätverk. Även ett webbprogram kan använda SQLite på sin server; det avgörande är hur programkoden når databashanteringen, inte om slutanvändaren har en webbläsare. En köpt molntjänst kan sköta delar av driften, medan verksamheten fortfarande behöver bestämma betydelser, åtkomst och acceptabel återställning.

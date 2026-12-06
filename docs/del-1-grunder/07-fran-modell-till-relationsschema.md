@@ -43,7 +43,7 @@ som filplacering, index och lagringsformat.
 | Fråga | Konceptuell modell | Logiskt relationsschema |
 | --- | --- | --- |
 | Vad beskrivs? | Entitetstyper och associationer | Relationer och attribut |
-| Hur identifieras något? | Konceptuell identifierare, märkt `ID` | Kandidat till primärnyckel, märkt `PK` |
+| Hur identifieras något? | Konceptuell identifierare, märkt `ID` | Vald primärnyckel, märkt `PK` |
 | Hur uttrycks samband? | Namngiven association med multiplicitet | Främmande nyckel och integritetsvillkor |
 | Vad visas inte ännu? | Tabeller, SQL-typer och främmande nycklar | Index, filstruktur och andra lagringsdetaljer |
 
@@ -85,7 +85,7 @@ ersätta en sådan verksamhetsdefinition.
 ## 7.3 En-till-många: nyckeln placeras på många-sidan
 
 Anta att varje `SALES_ORDER` görs av exakt en `CUSTOMER`, medan en kund kan
-göra noll eller flera beställningar. I relationsschemat behöver varje beställningsrad
+göra noll eller flera beställningar. I relationsschemat behöver varje beställning
 därför kunna peka ut sin kund. Det åstadkoms genom att kundens identifierare
 läggs som främmande nyckel i `SalesOrder`:
 
@@ -337,7 +337,7 @@ Skissa två konkreta registreringar i <code>Enrollment</code>. Kontrollera att b
 
 1. Den konceptuella modellen beskriver verksamhetens begrepp, egenskaper och samband. Det logiska relationsschemat väljer hur detta ska representeras som relationer med attribut och nycklar. Regeln att varje order tillhör en kund kan exempelvis uttryckas som en association i modellen och som en obligatorisk främmande nyckel i schemat.
 
-2. Varje order hör till en kund och kan därför innehålla ett enda `CustomerID`. När kunden gör ytterligare en beställning tillkommer en ny orderrad med samma kundnummer. En lista med ordernummer i `Customer` skulle däremot behöva hantera flera hänvisningar i en cell, vilket försvårar att söka och kontrollera varje beställning separat.
+2. Varje order hör till en kund och kan därför innehålla ett enda `CustomerID`. När kunden gör ytterligare en beställning tillkommer en ny rad i `SalesOrder` med samma kundnummer. En lista med ordernummer i `Customer` skulle däremot behöva hantera flera hänvisningar i en cell, vilket försvårar att söka och kontrollera varje beställning separat.
 
 3. En student kan delta i flera kurstillfällen och ett kurstillfälle kan ha flera studenter. `Enrollment` ger varje kombination en egen rad, så att vi kan registrera exempelvis när just det deltagandet började. Utan den mellanliggande relationen skulle ett enda tillfällesnummer hos studenten eller ett enda studentnummer hos tillfället inte räcka.
 

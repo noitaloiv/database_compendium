@@ -111,9 +111,7 @@ olika kvantitet i olika order.
 ## 8.4 Nycklar och determinanter
 
 En **kandidatnyckel** är en minimal uppsättning attribut som entydigt bestämmer
-alla andra attribut i relationen. Ordet *minimal* betyder att inget attribut kan tas bort utan att identifieringen går förlorad; det kräver inte att alla kandidatnycklar har lika många attribut. I vårt exempel: om `<code>OrderID</code> +
-<code>ProductID</code>` räcker för att identifiera en orderrad är även `<code>OrderID</code> + <code>ProductID</code>
-+ <code>ProductName</code>` unikt, men det extra attributet behövs inte och kombinationen är
+alla andra attribut i relationen. Ordet *minimal* betyder att inget attribut kan tas bort utan att identifieringen går förlorad; det kräver inte att alla kandidatnycklar har lika många attribut. I vårt exempel: om `OrderID + ProductID` räcker för att identifiera en orderrad är även `OrderID + ProductID + ProductName` unikt, men det extra attributet behövs inte och kombinationen är
 därför ingen kandidatnyckel.
 
 Det kan finnas flera sätt att entydigt identifiera samma rad. Om verksamheten exempelvis kräver både unika kundnummer och unika e-postadresser kan båda vara kandidatnycklar i kundrelationen. När vi väljer kundnumret som primärnyckel upphör inte kravet på unika e-postadresser. Den alternativa kandidatnyckelns regel behöver fortfarande upprätthållas, så att schemat bevarar de antaganden analysen bygger på.
@@ -132,7 +130,7 @@ Kundnamnet följer en längre kedja:
 OrderID -> CustomerID -> CustomerName
 ```
 
-När ordernumret är känt kan vi först avgöra vilken kund ordern gäller och därefter vilket namn den kunden har. Kundnamnet bestäms på så sätt genom kundnumret, vilket ger ett **transitivt beroende**. I en relation med en rad per order är `CustomerID` inte nyckel, eftersom samma kund får göra flera order. Det är därför kundens namn kan komma att upprepas på flera orderrader trots att varje order har ett eget nummer.
+När ordernumret är känt kan vi först avgöra vilken kund ordern gäller och därefter vilket namn den kunden har. Kundnamnet bestäms på så sätt genom kundnumret, vilket ger ett **transitivt beroende**. I en relation med en rad per order är `CustomerID` inte nyckel, eftersom samma kund får göra flera order. Det är därför kundens namn kan komma att upprepas i flera beställningar trots att varje beställning har ett eget nummer.
 
 <figure class="figure" id="figur-8-2">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 8.2, rulla vid behov i sidled" style="--figure-width: 900px">

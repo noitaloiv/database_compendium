@@ -54,7 +54,7 @@ Produkt 501 tillhör båda mängderna: den kostar minst 120 kronor och har best�
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Mängddiagram, rulla vid behov i sidled" style="--figure-width: 680px">
 <img src="{{ '/assets/images/21-mangder.svg' | relative_url }}" alt="Mängd A innehåller 501 och 504. Mängd B innehåller 501, 502 och 503. Endast 501 finns i överlappet." width="680" height="300" loading="lazy" decoding="async">
 </div>
-  <figcaption><strong>Figur 10.1.</strong> Varje produktnummer placeras efter vilka villkor det uppfyller. Överlappet visar gemensamma element.</figcaption>
+  <figcaption><strong>Figur 10.1.</strong> Varje produktnummer placeras efter vilka villkor det uppfyller. Överlappet visar gemensamma element. <a href="{{ '/assets/images/21-mangder.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
 Figuren är ett **Venn-diagram**. Här behöver vi inte tolka cirklarnas storlek som ett antal; deras uppgift är att visa medlemskap och överlapp. Med samma två mängder kan vi nu ställa tre olika frågor.
@@ -108,7 +108,7 @@ Orden ger oss ett mer precist språk för något vi redan har arbetat med. Vi be
 | Namngiven kolumn | Attribut |
 | Tillåtna slags värden | Domän |
 
-Att två produkter har samma pris hindrar inte att båda finns med i relationen, eftersom raderna är identiska först om *alla* deras attributvärden är lika. Produktnumret skiljer därför produktraderna åt även om både namn och pris skulle råka överensstämma.
+Att två produkter har samma pris hindrar inte att båda finns med i relationen, eftersom raderna är identiska först om *alla* deras attributvärden är lika. Produktnumret skiljer därför produktraderna åt även om priserna sammanfaller. I ett annat schema, där produktnamnet inte behöver vara unikt, skulle även två produkter med samma namn kunna skiljas åt på det sättet. I Nordic Brews övningsdatabas gäller däremot ett `UNIQUE`-villkor för produktnamnet.
 
 ## 10.5 Samma form behövs när relationer kombineras
 
@@ -161,7 +161,7 @@ SQL skiljer sig också från den klassiska relationsalgebran genom att tillåta 
 
 2. Snittet behåller det som finns i båda mängderna. Differensen `A − B` börjar i stället med A och tar bort det som även finns i B. Med de dyrare produkterna i A och de beställda i B ger snittet produkt 501, medan differensen ger den ännu obeställda produkten 504. Riktningen spelar därför roll för differensen.
 
-3. Ja. Två produkter kan ha samma namn och ändå vara olika tupler, exempelvis därför att deras `ProductID` skiljer sig åt. En relation förbjuder upprepning av identiska hela tupler, inte att enskilda attributvärden återkommer. Först när alla attributvärden sammanfaller beskriver raderna samma tupel.
+3. Ja, om schemat tillåter det. Två produkter kan ha samma namn och ändå vara olika tupler, exempelvis därför att deras `ProductID` skiljer sig åt. I Nordic Brews databas är produktnamnet däremot unikt. Kundnamn är ett exempel på ett attribut som får upprepas i den databasen. En relation förbjuder upprepning av identiska hela tupler, inte att enskilda attributvärden återkommer. Först när alla attributvärden sammanfaller beskriver raderna samma tupel.
 
 4. Numren identifierar olika slags företeelser trots att båda skrivs som heltal. Om resultatet innehåller 501 behöver vi kunna avgöra om det betyder produkt 501 eller order 501. En meningsfull mängdoperation kräver därför inte bara förenlig form utan också att motsvarande kolumner har en gemensam tolkning.
 

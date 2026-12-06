@@ -43,7 +43,7 @@ Beställning 1042 innehåller kundnumret 17. När vi söker upp samma nummer i `
 
 <figure class="diagram">
 <div class="table-wrapper"><table class="match-grid">
-<caption>Pröva ett kundnummer mot ett ordernummer i taget</caption>
+<caption>Jämför kundnumret på kundraden med kundnumret på varje beställning</caption>
 <thead><tr><th scope="col">Kundrad</th><th scope="col">Order 1042<br>kund 17</th><th scope="col">Order 1043<br>kund 24</th><th scope="col">Order 1044<br>kund 17</th></tr></thead>
 <tbody><tr><th scope="row">17 · Mira</th><td class="match-yes">Matchning</td><td>Ingen matchning</td><td class="match-yes">Matchning</td></tr>
 <tr><th scope="row">24 · Samir</th><td>Ingen matchning</td><td class="match-yes">Matchning</td><td>Ingen matchning</td></tr>
@@ -110,7 +110,7 @@ ORDER BY Customer.CustomerID, SalesOrder.OrderID;
 | Samir Noor | 1043 |
 | Lo Chen | `NULL` |
 
-Vänster sida är tabellen före `LEFT JOIN`, i det här fallet `Customer`. För en vänsterrad utan matchning fyller LEFT JOIN högerns resultatkolumner med NULL. När Lo visas med `NULL` i `OrderID` betyder det därför att frågan inte hittade någon matchande beställning. Det är ingen beställning med nummer noll och ingen ny lagrad orderrad. Däremot visar inte `NULL` i vilken högerkolumn som helst att en matchning saknas: en matchad rad kan redan innehålla `NULL` i en kolumn där det är tillåtet. Ett normalt obligatoriskt ordernummer är därför ett tydligare tecken på utebliven matchning.
+Vänster sida är tabellen före `LEFT JOIN`, i det här fallet `Customer`. För en vänsterrad utan matchning fyller LEFT JOIN högerns resultatkolumner med NULL. När Lo visas med `NULL` i `OrderID` betyder det därför att frågan inte hittade någon matchande beställning. Det är ingen beställning med nummer noll och ingen ny lagrad beställning. Däremot visar inte `NULL` i vilken högerkolumn som helst att en matchning saknas: en matchad rad kan redan innehålla `NULL` i en kolumn där det är tillåtet. Ett normalt obligatoriskt ordernummer är därför ett tydligare tecken på utebliven matchning.
 
 <figure class="diagram">
 <div class="diagram-grid">
@@ -179,9 +179,9 @@ Här visas Mira med 1042 samt Samir och Lo med `NULL`. Att flytta ett villkor ka
 
 <figure class="figure" id="figur-13-3">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 13.3, rulla vid behov i sidled" style="--figure-width: 900px">
-    <img src="{{ '/assets/images/17-joinvagar-nordic-brew.svg' | relative_url }}" alt="Customer nås från SalesOrder med CustomerID. OrderLine hänvisar till SalesOrder med OrderID och till Product med ProductID." width="1040" height="520" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/17-joinvagar-nordic-brew.svg' | relative_url }}" alt="Nyckelutsnitt: Customer nås från SalesOrder med CustomerID. OrderLine har sammansatt primärnyckel OrderID och ProductID. Dessa hänvisar till SalesOrder.OrderID respektive Product.ProductID." width="1040" height="520" loading="lazy" decoding="async">
   </div>
-  <figcaption><strong>Figur 13.3.</strong> Vägen mellan tabellerna visar vilka nyckelvärden som ska jämföras. Varje sammanfogning behöver ett eget motiverat villkor. <a href="{{ '/assets/images/17-joinvagar-nordic-brew.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
+  <figcaption><strong>Figur 13.3.</strong> Figuren är ett nyckelutsnitt av relationsschemat. Vägen mellan tabellerna visar vilka nyckelvärden som ska jämföras. I OrderLine är kombinationen OrderID och ProductID primärnyckel; varje del är också en främmande nyckel. Varje sammanfogning behöver ett eget motiverat villkor. <a href="{{ '/assets/images/17-joinvagar-nordic-brew.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
 ### När en kund får sin första beställning
@@ -244,13 +244,13 @@ De tre raderna blir `Data with meaning`–Amina Said, `Data with meaning`–Leo 
 <details class="answer" markdown="1">
 <summary>Svar med förklaringar</summary>
 
-1. Markeringen visar ett par av en kundrad och en orderrad som uppfyller `ON`-villkoret. Kund 17 matchar exempelvis order 1042 eftersom båda anger kundnummer 17. Varje sådan matchning bidrar med en rad till resultatet, vilket gör att vi kan räkna markeringarna för att förutsäga hur många rader en `INNER JOIN` får.
+1. Markeringen visar ett par av en kundrad och en beställningsrad från `SalesOrder` som uppfyller `ON`-villkoret. Kund 17 matchar exempelvis order 1042 eftersom båda anger kundnummer 17. Varje sådan matchning bidrar med en rad till resultatet, vilket gör att vi kan räkna markeringarna för att förutsäga hur många rader en `INNER JOIN` får.
 
 2. Mira har två beställningar som matchar hennes kundnummer. Både `INNER JOIN` och `LEFT JOIN` behåller dessa två matchningar och ger därför två rader med hennes namn. Skillnaden mellan varianterna gäller de kunder som saknar matchning, såsom Lo; en `LEFT JOIN` slår inte ihop redan matchande beställningar.
 
 3. `Product` ska vara vänsterunderlaget, eftersom det är dess rader som måste bevaras även när ingen orderrad matchar. Vi kan sedan använda `LEFT JOIN OrderLine` med samma `ProductID` som villkor. Den obeställda produkten får då finnas kvar med `NULL` i orderradens kolumner i stället för att försvinna ur resultatet.
 
-4. För en vänsterrad utan matchning fyller `LEFT JOIN` högerns resultatkolumner med `NULL`. När Lo visas med `NULL` i `OrderID` betyder det därför att frågan inte hittade någon matchande beställning. Det är ingen beställning med nummer noll och ingen ny lagrad orderrad. Observera också att ett högerattribut som redan tillåter `NULL` kan vara tomt även i en matchande rad; ett annars obligatoriskt ordernummer är tydligare för att känna igen utebliven matchning.
+4. För en vänsterrad utan matchning fyller `LEFT JOIN` högerns resultatkolumner med `NULL`. När Lo visas med `NULL` i `OrderID` betyder det därför att frågan inte hittade någon matchande beställning. Det är ingen beställning med nummer noll och ingen ny lagrad beställning. Observera också att ett högerattribut som redan tillåter `NULL` kan vara tomt även i en matchande rad; ett annars obligatoriskt ordernummer är tydligare för att känna igen utebliven matchning.
 
 </details>
 

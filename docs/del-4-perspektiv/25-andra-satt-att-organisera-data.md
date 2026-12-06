@@ -40,7 +40,7 @@ Att orderraderna ligger tillsammans kan passa när hela ordern ofta hämtas som 
 
 <figure class="figure" id="figur-25-1">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 25.1, rulla vid behov i sidled" style="--figure-width: 900px">
-    <img src="{{ '/assets/images/44-order-som-dokument.svg' | relative_url }}" alt="Relationsformen har en orderrad i SalesOrder och två hänvisande rader i OrderLine. Dokumentformen samlar samma två orderrader inuti orderns Lines-lista." width="900" height="465" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/44-order-som-dokument.svg' | relative_url }}" alt="Relationsformen har en beställning i SalesOrder och två hänvisande rader i OrderLine. Dokumentformen samlar samma två orderrader inuti orderns Lines-lista." width="900" height="465" loading="lazy" decoding="async">
   </div>
   <figcaption><strong>Figur 25.1.</strong> Bilden jämför var uppgifterna placeras. Den avgör inte vilka integritets- eller transaktionsgarantier en viss databasprodukt erbjuder. <a href="{{ '/assets/images/44-order-som-dokument.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>

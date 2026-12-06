@@ -71,12 +71,18 @@ def check_pages() -> None:
             if not re.search(r'<details\b[^>]*class="answer"', control_section):
                 ERRORS.append(f"{relative}: control questions lack a local answer key")
 
+        figure_numbers: set[str] = set()
         for figure in re.findall(r"<figure\b.*?</figure>", text, re.DOTALL):
             if "<figcaption>" not in figure:
                 ERRORS.append(f"{relative}: figure lacks a caption")
             caption = re.search(r"<figcaption>(.*?)</figcaption>", figure, re.DOTALL)
             if caption and "`" in caption.group(1):
                 ERRORS.append(f"{relative}: use HTML code tags inside HTML captions")
+            number = re.search(r"<strong>Figur (\d+\.\d+)\.</strong>", figure)
+            if number:
+                if number.group(1) in figure_numbers:
+                    ERRORS.append(f"{relative}: duplicate figure number {number.group(1)}")
+                figure_numbers.add(number.group(1))
             image = re.search(r"<img\b[^>]*>", figure, re.DOTALL)
             if not image:
                 if not re.search(r'<figure\b[^>]*class="diagram"', figure):
@@ -85,6 +91,11 @@ def check_pages() -> None:
                     ERRORS.append(f"{relative}: semantic diagram is empty")
                 continue
             markup = image.group(0)
+            svg = re.search(r"/assets/images/[^'\" ]+\.svg", markup)
+            if svg and caption:
+                fallback = re.findall(r'<a\b[^>]*href="([^"]+)"', caption.group(1))
+                if not any(svg.group(0) in href for href in fallback):
+                    ERRORS.append(f"{relative}: missing separate SVG link for {svg.group(0)}")
             for attribute in ("alt", "width", "height", "loading", "decoding"):
                 if not re.search(rf"\b{attribute}=", markup):
                     ERRORS.append(f"{relative}: figure image lacks {attribute}")

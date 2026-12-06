@@ -71,7 +71,9 @@ CREATE TABLE Product (
 );
 ```
 
-För att förstå varför båda villkoren behövs kan vi pröva två olika fel. Ett pris på −100 avvisas av `CHECK (ListPriceOre >= 0)`, eftersom jämförelsen är falsk. Om priset i stället lämnas som `NULL` blir jämförelsen inte falsk utan okänd, vilket inte räcker för att `CHECK` ska avvisa raden. Därför behövs också `NOT NULL`, som uttryckligen kräver att ett pris anges. Tillsammans skyddar villkoren både att uppgiften finns och att den uppfyller prisgränsen. För ett antal som måste vara positivt väljer vi på motsvarande sätt `NOT NULL` tillsammans med `CHECK (Quantity > 0)`.
+För att förstå varför båda villkoren behövs kan vi pröva två olika fel. Ett pris på −100 avvisas av `CHECK (ListPriceOre >= 0)`, eftersom jämförelsen är falsk. Om priset i stället lämnas som `NULL` blir jämförelsen inte falsk utan okänd, vilket inte räcker för att `CHECK` ska avvisa raden. Därför behövs också `NOT NULL`, som uttryckligen kräver att ett pris anges. Tillsammans avvisar villkoren ett saknat pris och ett negativt numeriskt pris. För ett antal som måste vara positivt väljer vi på motsvarande sätt `NOT NULL` tillsammans med `CHECK (Quantity > 0)`.
+
+I en vanlig SQLite-tabell innebär `INTEGER` inte att alla andra slags värden avvisas. Priskolumnen ovan kan exempelvis innehålla talet `1.5` eller texten `'okänt'`, trots att priset ska uttryckas i hela ören. Text som inte kan omvandlas till ett tal jämförs i SQLite på ett sätt som här gör att gränsvillkoret uppfylls. Vi har alltså uttryckt en gräns för numeriska värden, inte en fullständig kontroll av prisets datatyp. Avsnitt 16.12 visar hur begränsningen kan undersökas.
 
 **Fyll i:** Ska en uthyrnings dygnspris få vara noll men inte negativt, vilket tecken behövs framför noll?
 
@@ -85,7 +87,7 @@ För att förstå varför båda villkoren behövs kan vi pröva två olika fel. 
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 16.1, rulla vid behov i sidled" style="--figure-width: 900px">
     <img src="{{ '/assets/images/34-prisvillkor.svg' | relative_url }}" alt="Tre testvärden jämförs. NULL avvisas av NOT NULL. Minus 100 avvisas av CHECK. Noll uppfyller båda villkoren." width="900" height="390" loading="lazy" decoding="async">
   </div>
-  <figcaption><strong>Figur 16.1.</strong> Värdet måste både anges och vara minst noll. Testa därför frånvaro, ett negativt värde och själva gränsen. <a href="{{ '/assets/images/34-prisvillkor.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
+  <figcaption><strong>Figur 16.1.</strong> De tre försöken visar skillnaden mellan kravet på ett angivet värde och gränsen för numeriska priser. De visar inte att endast heltal kan lagras. <a href="{{ '/assets/images/34-prisvillkor.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
 ## 16.6 <code>FOREIGN KEY</code> gör hänvisningen kontrollerbar
@@ -142,7 +144,7 @@ Skapa först <code>Customer</code> och <code>Product</code>, därefter <code>Sal
 | --- | --- |
 | Kundnummer identifierar kunden | <code>PRIMARY KEY</code> |
 | En e-postadress får bara användas av en kund och måste anges | <code>UNIQUE</code> och <code>NOT NULL</code> |
-| Priset ska finnas och får inte vara negativt | <code>NOT NULL</code> och <code>CHECK</code> |
+| Priset ska finnas och numeriska priser får inte vara negativa | <code>NOT NULL</code> och <code>CHECK</code> (typkontroll är en separat fråga) |
 | En order ska hänvisa till en befintlig kund | <code>NOT NULL</code> och <code>FOREIGN KEY</code> |
 | En orderrad identifieras av sin order och produkt | Sammansatt <code>PRIMARY KEY</code> |
 
@@ -205,6 +207,16 @@ CREATE TABLE Rental (
 ```
 
 En komplett, återställningsbar lösning med de två godkända testraderna finns i [rental-solution.sql]({{ '/assets/sql/rental-solution.sql' | relative_url }}). Ladda den om du vill börja om från det färdiga underlaget. Om hänvisningen till 99 accepterades behöver du även kontrollera <code>PRAGMA</code>-inställningen enligt avsnitt 16.7.
+
+**Frivillig fördjupning:** undersök vad prisvillkoret faktiskt garanterar. Utgå från den färdiga lösningen i en separat övningsfil. Kör följande satser en i taget:
+
+```sql
+INSERT INTO Equipment VALUES (12, 'Tripod', 1.5);
+INSERT INTO Equipment VALUES (13, 'Stand', 'okänt');
+SELECT EquipmentID, DailyPriceOre FROM Equipment ORDER BY EquipmentID;
+```
+
+Båda värdena kan lagras i den vanliga SQLite-tabellen. Om priset uttryckligen måste lagras som ett heltal i öre kan kolumndefinitionen skärpas till `DailyPriceOre INTEGER NOT NULL CHECK (typeof(DailyPriceOre) = 'integer' AND DailyPriceOre >= 0)`. Funktionen `typeof` undersöker värdets lagringstyp efter SQLite:s typomvandling. Den kontrollen är ett fördjupningsexempel, inte ett krav i kursens grundläggande tabellövningar. Återställ övningsdatabasen med lösningsfilen när du är klar.
 </details>
 
 ## 16.13 Bygg en liten databas från ett eget schema

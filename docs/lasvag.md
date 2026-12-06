@@ -43,7 +43,7 @@ Kapitel 25 är helt en fördjupning. Märkningen beskriver bokens läsväg och v
 
 Du behöver inga databasverktyg för kapitel 1–11. När praktisk SQL
 börjar hänvisar [Kör SQL-exemplen]({{ '/docs/arbeta-praktiskt/' | relative_url }})
-till en färdig databas och visar exakt var koden skrivs. Transaktionsproblem kan
+till SQL-filer som skapar övningsdatabaser och visar var koden skrivs. De färdiga databasfilerna i Studium öppnas däremot direkt i klienten. Transaktionsproblem kan
 analyseras direkt i kapitel 19; två anslutningar är endast ett valbart tekniskt
 experiment.
 

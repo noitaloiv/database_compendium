@@ -137,13 +137,13 @@ Customer(CustomerID, CustomerName, Email)
 SalesOrder(OrderID, OrderDate, CustomerID, Status)
 ```
 
-Om vi vill visa beställningsnummer och datum för Mira Eks beställningar behöver relationerna sammanfogas genom det gemensamma kundnumret. Operationen **sammanfogning**, eller *join*, skrivs med symbolen ⋈:
+Om vi vill visa beställningsnummer och datum för Mira Eks beställningar (kund 17) behöver relationerna sammanfogas genom det gemensamma kundnumret. Operationen **sammanfogning**, eller *join*, skrivs med symbolen ⋈:
 
 <div class="algebra" role="group" aria-label="Relationsalgebraiskt uttryck"><code>Customer</code> ⋈<sub><code>Customer</code>.<code>CustomerID</code> = <code>SalesOrder</code>.<code>CustomerID</code></sub> <code>SalesOrder</code></div>
 
 Sammanfogningen parar ihop varje kund med de beställningar vars främmande nyckel hänvisar till kunden. När urval och projektion läggs till delar vi upp frågan i tre steg: sammanfoga, välj Miras rader och välj slutligen ordernummer och datum. Likhetstecknet nedan ger varje mellanresultat ett namn:
 
-<div class="algebra" role="group" aria-label="Relationsalgebraiskt uttryck"><code>JoinedOrders</code> = <code>Customer</code> ⋈<sub><code>Customer</code>.<code>CustomerID</code> = <code>SalesOrder</code>.<code>CustomerID</code></sub> <code>SalesOrder</code><br><code>MirasOrders</code> = σ<sub><code>CustomerName</code> = 'Mira Ek'</sub>(<code>JoinedOrders</code>)<br><code>Result</code> = π<sub><code>OrderID</code>, <code>OrderDate</code></sub>(<code>MirasOrders</code>)</div>
+<div class="algebra" role="group" aria-label="Relationsalgebraiskt uttryck"><code>JoinedOrders</code> = <code>Customer</code> ⋈<sub><code>Customer</code>.<code>CustomerID</code> = <code>SalesOrder</code>.<code>CustomerID</code></sub> <code>SalesOrder</code><br><code>MirasOrders</code> = σ<sub><code>CustomerID</code> = 17</sub>(<code>JoinedOrders</code>)<br><code>Result</code> = π<sub><code>OrderID</code>, <code>OrderDate</code></sub>(<code>MirasOrders</code>)</div>
 
 Med Nordic Brews exempeldata blir resultatet:
 
@@ -231,7 +231,7 @@ Loan(LoanID, BookID, MemberID, LoanDate, ReturnDate)
 Beskriv följande frågor med urval, projektion och sammanfogning. Du behöver ännu inte skriva SQL.
 
 1. Visa titel och utgivningsår för böcker publicerade efter 2020.
-2. Visa lånedatum för alla lån som gjorts av medlemmen Amina Said.
+2. Visa vilka olika datum medlemmen Amina Said har lånat böcker. Anta att namnet i detta underlag pekar ut en enda medlem.
 3. Visa lånenummer, boktitel och medlemsnamn för varje registrerat lån.
 4. Vilka relationer behövs inte om frågan enbart gäller medlemmarnas namn?
 5. Förklara vad en rad representerar i resultatet från fråga 3.
@@ -240,7 +240,7 @@ Beskriv följande frågor med urval, projektion och sammanfogning. Du behöver �
 <summary>Visa lösningsförslag med resonemang</summary>
 
 1. Börja med `Book` och gör ett urval där `PublicationYear > 2020`. Projicera sedan på `Title` och `PublicationYear`. Varken medlemmen eller lånet behövs för att besvara en fråga om bokens utgivning.
-2. Sammanfoga `Member` och `Loan` där deras `MemberID` är lika. Välj därefter rader där `MemberName = 'Amina Said'` och projicera på `LoanDate`. Här antar vi att namnet pekar ut rätt medlem; om flera medlemmar heter Amina Said behöver frågan precisera vem som avses, exempelvis med ett medlemsnummer.
+2. Sammanfoga `Member` och `Loan` där deras `MemberID` är lika. Välj därefter rader där `MemberName = 'Amina Said'` och projicera på `LoanDate`. Om medlemmen har gjort två lån samma dag visas datumet en gång, eftersom identiska tupler försvinner vid projektion. Om frågan i stället gäller varje enskilt lån behöver även `LoanID` följa med. Här antar vi att namnet pekar ut rätt medlem; om flera medlemmar heter Amina Said behöver frågan precisera vem som avses, exempelvis med ett medlemsnummer.
 3. Utgå från `Loan`. Sammanfoga med `Book` genom `BookID` och med `Member` genom `MemberID`. Projicera därefter på `LoanID`, `Title` och `MemberName`. Något urval behövs inte eftersom frågan gäller alla registrerade lån.
 4. Endast `Member` behövs. En projektion på `MemberName` ger de förekommande namnen. I relationsalgebra tas identiska tupler bort, så två medlemmar med samma namn ger ett gemensamt namnvärde i resultatet. Vill vi skilja medlemmarna åt behöver även `MemberID` följa med.
 5. Med giltiga nyckelhänvisningar representerar varje rad ett bestämt lån: lånenumret identifierar händelsen, medan titel och namn beskriver vad som lånades och av vem. Om samma medlem lånar samma bok igen får det nya lånet ett annat `LoanID`. Utan lånenumret skulle projektionen slå ihop de två identiska kombinationerna av titel och medlemsnamn.
@@ -267,13 +267,13 @@ De här små relationerna räcker som underlag. Börja med att beskriva vad varj
 
 1. Välj de beställningar i `SalesOrder` som har status `CONFIRMED` och visa sedan endast `CustomerID`. Visa resultatet efter båda stegen och förklara vad en rad representerar.
 2. Utgå från samtliga beställningar och visa varje förekommande kundnummer en gång. Varför innehåller resultatet färre rader än `SalesOrder`?
-3. Koppla samman `Customer` och `SalesOrder` genom deras kundnummer. Välj därefter Samir Noors beställningar och visa `OrderID` och `Status`. Beskriv de tre stegen med ord och visa mellanresultatet. Den som vill träna formell notation kan dessutom skriva stegen med σ, π och ⋈.
+3. Koppla samman `Customer` och `SalesOrder` genom deras kundnummer. Välj därefter kund 24:s (Samir Noors) beställningar och visa `OrderID` och `Status`. Beskriv de tre stegen med ord och visa mellanresultatet. Den som vill träna formell notation kan dessutom skriva stegen med σ, π och ⋈.
 4. En läsare tar först bort <code>CustomerID</code> från båda relationerna. Varför kan läsaren då inte fortsätta med samma sammanfogningsvillkor?
 
 <details class="answer" markdown="1">
 <summary>Visa lösningsförslag och resultat</summary>
 
-**1. Bekräftade beställningar.** Urvalet med `Status = 'CONFIRMED'` ger en relation med hela orderraden:
+**1. Bekräftade beställningar.** Urvalet med `Status = 'CONFIRMED'` ger en relation med hela raden från `SalesOrder`:
 
 | <code>OrderID</code> | <code>CustomerID</code> | <code>Status</code> |
 | ---: | ---: | --- |
@@ -285,7 +285,7 @@ När vi därefter väljer enbart attributet `CustomerID` återstår en rad och e
 | ---: |
 | 17 |
 
-Den första operationen väljer alltså orderraden, medan den andra visar kundnumret för denna order.
+Den första operationen väljer alltså beställningen, medan den andra visar kundnumret för denna order.
 
 **2. Kundnummer i alla beställningar.** Vi tar nu inte bort någon order med ett urval, utan väljer `CustomerID` ur samtliga tre beställningsrader:
 
@@ -298,19 +298,19 @@ Kund 17 har två beställningar, men efter projektionen är deras återstående 
 
 **3. Samir Noors beställningar.** Vi gör tre steg och kontrollerar resultatet efter varje steg.
 
-Först sammanfogar vi `Customer` och `SalesOrder` där deras `CustomerID` är lika. Tabellen visar de attribut vi behöver följa:
+Först sammanfogar vi `Customer` och `SalesOrder` där deras `CustomerID` är lika. Tabellen visar ett utsnitt av de attribut vi behöver följa:
 
-| <code>CustomerName</code> | <code>OrderID</code> | <code>Status</code> |
-| --- | ---: | --- |
-| Mira Ek | 1042 | <code>CONFIRMED</code> |
-| Samir Noor | 1043 | <code>SHIPPED</code> |
-| Mira Ek | 1044 | <code>DRAFT</code> |
+| <code>CustomerID</code> | <code>CustomerName</code> | <code>OrderID</code> | <code>Status</code> |
+| ---: | --- | ---: | --- |
+| 17 | Mira Ek | 1042 | <code>CONFIRMED</code> |
+| 24 | Samir Noor | 1043 | <code>SHIPPED</code> |
+| 17 | Mira Ek | 1044 | <code>DRAFT</code> |
 
-Sedan väljer vi endast rader där `CustomerName = 'Samir Noor'`. Mellanresultatet blir:
+Sedan väljer vi endast rader där `CustomerID = 24`. Mellanresultatet blir:
 
-| <code>CustomerName</code> | <code>OrderID</code> | <code>Status</code> |
-| --- | ---: | --- |
-| Samir Noor | 1043 | <code>SHIPPED</code> |
+| <code>CustomerID</code> | <code>CustomerName</code> | <code>OrderID</code> | <code>Status</code> |
+| ---: | --- | ---: | --- |
+| 24 | Samir Noor | 1043 | <code>SHIPPED</code> |
 
 Till sist behåller vi bara de två begärda attributen:
 

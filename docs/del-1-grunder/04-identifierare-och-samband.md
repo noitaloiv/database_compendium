@@ -91,7 +91,7 @@ Nordic Brew lagrar kunder och beställningar i skilda tabeller:
 | 1043 | 24 | 2027-01-15 |
 | 1044 | 17 | 2027-01-17 |
 
-Titta på beställning 1042. Dess `CustomerID` har värdet 17, och genom att leta upp samma värde i `Customer` ser vi att beställningen hör till Mira Ek. Kolumnen i beställningstabellen fungerar alltså som en hänvisning till kundtabellens primärnyckel och kallas en **främmande nyckel**, förkortat `FK`. På det sättet kan flera beställningar höra till Mira utan att hennes namn och kontaktuppgifter behöver kopieras in på varje beställningsrad.
+Titta på beställning 1042. Dess `CustomerID` har värdet 17, och genom att leta upp samma värde i `Customer` ser vi att beställningen hör till Mira Ek. Kolumnen i beställningstabellen fungerar alltså som en hänvisning till kundtabellens primärnyckel och kallas en **främmande nyckel**, förkortat `FK`. På det sättet kan flera beställningar höra till Mira utan att hennes namn och kontaktuppgifter behöver kopieras in på varje beställning.
 
 <figure class="figure" id="figur-4-2">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 4.2, rulla vid behov i sidled" style="--figure-width: 900px">
@@ -123,7 +123,7 @@ Anta att någon försöker registrera följande order:
 | 1045 | 99 | 2027-01-17 |
 
 Eftersom det inte finns någon kund med `CustomerID = 99` leder hänvisningen
-ingenstans. Om den främmande nyckeln kontrolleras ska beställningsraden därför
+ingenstans. Om den främmande nyckeln kontrolleras ska den nya beställningen därför
 avvisas. Denna princip kallas **referentiell integritet** och innebär att en
 hänvisning måste leda till en befintlig rad, såvida frånvaro inte uttryckligen
 är tillåten.
@@ -160,7 +160,7 @@ Tabellen `SalesOrder` innehåller två rader för `CustomerID = 17`.
 <details class="answer">
   <summary>Visa resonemang</summary>
   <p>Nej. <code>Customer.CustomerID</code> är unik i tabellen <code>Customer</code>, men
-  samma värde får förekomma i flera beställningsrader eftersom en kund kan göra flera
+  samma värde får förekomma i flera rader i <code>SalesOrder</code> eftersom en kund kan göra flera
   beställningar. <code>SalesOrder.OrderID</code> är primärnyckel och måste vara
   unik i <code>SalesOrder</code>.</p>
 </details>

@@ -1,6 +1,7 @@
 """Check actual chapter SQL against independent expected results (no packages)."""
 from pathlib import Path
 import re
+from collections import Counter
 import sqlite3
 from tempfile import TemporaryDirectory
 
@@ -22,8 +23,16 @@ def blocks(section):
 
 
 def query(db, section, number, expected):
-    actual = db.execute(blocks(section)[number - 1]).fetchall()
-    assert actual == expected, f'{section}, block {number}: {actual!r} != {expected!r}'
+    sql = blocks(section)[number - 1]
+    actual = db.execute(sql).fetchall()
+    # The checked queries use ORDER BY at the outer level when order is required.
+    # Without ORDER BY compare bags, not sets: repeated rows still matter.
+    ordered = bool(re.search(r"\bORDER\s+BY\b", sql, re.I))
+    assert same_rows(actual, expected, ordered), f'{section}, block {number}: {actual!r} != {expected!r}'
+
+
+def same_rows(actual, expected, ordered=False):
+    return actual == expected if ordered else Counter(actual) == Counter(expected)
 
 
 def reject(db, sql, constraint):
@@ -49,14 +58,29 @@ def check_examples():
         db.close()
 
     db = database('nordicbrew-minimal.sql')
-    # Chapter 12.3 explicitly uses an independent Contact fixture.
-    db.executescript((ROOT / 'assets/sql/null-intro.sql').read_text())
-    assert db.execute('SELECT CustomerID FROM Contact WHERE Email IS NULL').fetchall() == [(31,)]
-    assert db.execute("SELECT CustomerID FROM Contact WHERE Email = ''").fetchall() == [(24,)]
-    assert db.execute("SELECT CustomerID FROM Contact WHERE Email <> 'mira@example.test'").fetchall() == [(24,)]
+    # Chapter 12.3 uses a separate database, as instructed in the chapter.
+    contact = database('null-intro.sql')
+    query(contact, '12.3', 4, [(31,)])
+    assert contact.execute("SELECT CustomerID FROM Contact WHERE Email = ''").fetchall() == [(24,)]
+    assert contact.execute("SELECT CustomerID FROM Contact WHERE Email <> 'mira@example.test'").fetchall() == [(24,)]
+    assert same_rows(contact.execute('SELECT CustomerID FROM Contact WHERE Email IS NOT NULL').fetchall(), [(17,), (24,)])
+    assert db.execute("SELECT name FROM sqlite_master WHERE name='Contact'").fetchall() == []
+    contact.close()
     for section in ('12.1', '12.2', '12.3', '12.4', '12.5', '12.6', '12.7', '12.9'):
         for sql in blocks(section):
+            if section == '12.3' and 'FROM Contact' in sql:
+                continue
             db.execute(sql).fetchall()
+    # The join compares customer identifiers, not customer and order identifiers.
+    assert same_rows(db.execute('SELECT c.CustomerID, so.OrderID FROM Customer c JOIN SalesOrder so ON c.CustomerID=so.CustomerID').fetchall(), [(17,1042),(24,1043),(17,1044)])
+    assert db.execute('SELECT c.CustomerID, so.OrderID FROM Customer c JOIN SalesOrder so ON c.CustomerID=so.OrderID').fetchall() == []
+    # The seven registered packages include four already shipped.
+    assert same_rows(db.execute('SELECT so.Status, SUM(ol.Quantity) FROM SalesOrder so JOIN OrderLine ol ON so.OrderID=ol.OrderID GROUP BY so.Status').fetchall(), [('CONFIRMED',3),('SHIPPED',4)])
+    assert db.execute("SELECT SUM(ol.Quantity) FROM SalesOrder so JOIN OrderLine ol ON so.OrderID=ol.OrderID WHERE so.Status='CONFIRMED' AND ol.ProductID=501").fetchone() == (2,)
+    reject(db, "INSERT INTO Product VALUES (505,'Brew coffee 500 g',12900,1)", 'UNIQUE')
+    db.execute("INSERT INTO Customer VALUES (38,'Mira Ek','other@example.test')")
+    assert same_rows(db.execute("SELECT CustomerID FROM Customer WHERE CustomerName='Mira Ek'").fetchall(), [(17,),(38,)])
+    db.execute('DELETE FROM Customer WHERE CustomerID=38')
     query(db, '12.7', 1, [(17,), (17,), (24,)])
     query(db, '12.7', 2, [(17,), (24,)])
     query(db, '13.2', 1, [('Mira Ek', 1042), ('Samir Noor', 1043), ('Mira Ek', 1044)])
@@ -80,6 +104,13 @@ def check_examples():
         assert db.execute(blocks('15.4')[0].replace('UNION', operation)).fetchall() == result
     db.close()
 
+    # Two loan events on one date yield one date after set projection.
+    projection = sqlite3.connect(':memory:')
+    projection.executescript("CREATE TABLE Loan (LoanID INTEGER PRIMARY KEY, MemberID INTEGER, LoanDate TEXT); INSERT INTO Loan VALUES (1,17,'2027-01-15'),(2,17,'2027-01-15');")
+    assert projection.execute('SELECT DISTINCT LoanDate FROM Loan WHERE MemberID=17').fetchall() == [('2027-01-15',)]
+    assert same_rows(projection.execute('SELECT DISTINCT LoanID, LoanDate FROM Loan WHERE MemberID=17').fetchall(), [(1,'2027-01-15'),(2,'2027-01-15')])
+    projection.close()
+
     db = database('transfer-exercises.sql')
     for sql in blocks('12.11'):
         db.execute(sql).fetchall()
@@ -89,7 +120,14 @@ def check_examples():
     query(db, '13.7', 1, [('Data with meaning', 'Amina Said'), ('Data with meaning', 'Leo Borg'), ('Reliable systems', 'Amina Said')])
     query(db, '14.7', 1, [(6, 225)])
     query(db, '14.7', 2, [(21, 75), (22, 40), (23, 20)])
+    db.execute('CREATE INDEX test_practitioner_desc ON Appointment(PractitionerID DESC)')
+    query(db, '14.7', 2, [(21, 75), (22, 40), (23, 20)])
+    db.execute('DROP INDEX test_practitioner_desc')
     assert db.execute(blocks('14.7')[1].strip().rstrip(';') + '\nHAVING SUM(DurationMinutes) >= 60').fetchall() == [(21, 75)]
+    assert same_rows([(2,), (1,), (1,)], [(1,), (1,), (2,)])
+    assert not same_rows([(2,), (1,)], [(1,), (1,), (2,)])
+    assert not same_rows([(2,), (1,), (1,), (1,)], [(1,), (1,), (2,)])
+    assert not same_rows([(2,), (1,)], [(1,), (2,)], ordered=True)
     query(db, '15.6', 1, [(201, 'North Wind'), (202, 'River Maps')])
     query(db, '15.6', 2, [(201,), (202,), (203,)])
     query(db, '15.6', 3, [(203,)])
@@ -126,6 +164,17 @@ def check_examples():
     db = database('rental-solution.sql')
     for sql, rule in [("INSERT INTO Equipment VALUES (12, 'Tripod', -100)", 'CHECK'), ('INSERT INTO Rental VALUES (102, 99, 1)', 'FOREIGN KEY'), ('INSERT INTO Rental VALUES (102, 11, 0)', 'CHECK'), ('INSERT INTO Rental VALUES (101, 11, 1)', 'UNIQUE'), ('INSERT INTO Rental VALUES (102, NULL, 1)', 'NOT NULL')]:
         reject(db, sql, rule)
+    # SQLite affinity does not by itself enforce integer prices.
+    reject(db, "INSERT INTO Equipment VALUES (14, 'No price', NULL)", 'NOT NULL')
+    db.execute("INSERT INTO Equipment VALUES (14, 'Free rental', 0)")
+    assert db.execute('SELECT DailyPriceOre FROM Equipment WHERE EquipmentID=14').fetchone() == (0,)
+    db.executescript(blocks('16.12')[-1])
+    assert db.execute('SELECT DailyPriceOre, typeof(DailyPriceOre) FROM Equipment WHERE EquipmentID IN (12, 13) ORDER BY EquipmentID').fetchall() == [(1.5, 'real'), ('okänt', 'text')]
+    db.execute("CREATE TABLE StrictPriceExample (Price INTEGER NOT NULL CHECK (typeof(Price) = 'integer' AND Price >= 0))")
+    for value in (0, 25000):
+        db.execute('INSERT INTO StrictPriceExample VALUES (?)', (value,))
+    for value, rule in [('NULL', 'NOT NULL'), ('-1', 'CHECK'), ('1.5', 'CHECK'), ("'okänt'", 'CHECK')]:
+        reject(db, f'INSERT INTO StrictPriceExample VALUES ({value})', rule)
     db.close()
     db = database('inspection-solution.sql')
     assert db.execute('SELECT InspectionID, Result FROM Inspection').fetchall() == [(901, 'PASS')]
@@ -143,6 +192,14 @@ def check_examples():
     query(db, '26.6', 2, [(101, 'Textiles', 'Nora', 2), (101, 'Textiles', 'Bo', 1), (102, 'Silver', 'Nora', 2)])
     query(db, '26.7', 1, [(101, 3), (102, 2)])
     query(db, '26.7', 2, [(101, 'Textiles', 2), (102, 'Silver', 1), (103, 'Storage', 0)])
+    query(db, '26.7', 3, [(101, 'Textiles', 3), (102, 'Silver', 2), (103, 'Storage', 0)])
+    db.execute('BEGIN')
+    db.execute('DELETE FROM Booking')
+    query(db, '26.7', 1, [])
+    query(db, '26.7', 2, [(101, 'Textiles', 0), (102, 'Silver', 0), (103, 'Storage', 0)])
+    query(db, '26.7', 3, [(101, 'Textiles', 0), (102, 'Silver', 0), (103, 'Storage', 0)])
+    db.execute('ROLLBACK')
+    query(db, '26.7', 3, [(101, 'Textiles', 3), (102, 'Silver', 2), (103, 'Storage', 0)])
     reject(db, blocks('26.8')[0], 'CHECK')
     reject(db, 'INSERT INTO Booking VALUES (999, 3, 1)', 'FOREIGN KEY')
     assert db.execute('SELECT * FROM Booking WHERE VisitorID = 3').fetchall() == []
@@ -176,7 +233,7 @@ def check_examples():
     db.close()
     db = database('nordicbrew-minimal.sql')
     result = db.execute(blocks('11.6')[0]).fetchall()
-    assert set(result) == {('Espresso blend 250 g',8900),('Decaf coffee 250 g',9900)}
+    assert same_rows(result, [('Espresso blend 250 g',8900),('Decaf coffee 250 g',9900)])
     # Set projection versus SQL's retained repeated rows.
     assert db.execute('SELECT CustomerID FROM SalesOrder ORDER BY CustomerID').fetchall() == [(17,),(17,),(24,)]
     assert len(db.execute('SELECT DISTINCT CustomerID, OrderID FROM SalesOrder').fetchall()) == 3

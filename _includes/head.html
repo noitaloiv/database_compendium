@@ -21,7 +21,6 @@
       var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       var theme = preference || (dark ? "dark" : "light");
       root.dataset.databaserTheme = theme;
-      if (window.HTMLDialogElement) root.classList.add("figure-viewer-ready");
       root.style.colorScheme = theme;
       var sheet = document.getElementById("databaser-theme-stylesheet");
       sheet.dataset.theme = theme;

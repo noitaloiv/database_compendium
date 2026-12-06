@@ -40,7 +40,7 @@ attribut och konceptuella identifierare, medan associationer ges verbnamn och
 multiplicitet uttrycks som `0..1`, `1..1`, `0..*` eller `1..*`. Crow's foot-
 notation introduceras även som en alternativ syntax.
 
-Primärnycklar, främmande nycklar, SQL-datatyper och index hör dock inte hemma i den konceptuella modellen och introduceras därför först i samband med att modellen översätts och implementeras.
+Primärnycklar och främmande nycklar introduceras i kapitel 4 och får sin plats i relationsschemat när den konceptuella modellen översätts i kapitel 7. SQL-datatyper tillkommer vid implementationen och index vid den fysiska utformningen. Dessa detaljer hör alltså inte hemma i den konceptuella modellen.
 
 ## Praktiska övningar och facit
 

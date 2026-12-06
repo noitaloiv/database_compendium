@@ -27,7 +27,7 @@ På liknande sätt kan ett index på `SalesOrder.CustomerID` hjälpa systemet at
 
 <figure class="figure" id="figur-21-1">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 21.1, rulla vid behov i sidled" style="--figure-width: 900px">
-    <img src="{{ '/assets/images/41-indexvag.svg' | relative_url }}" alt="Sökning på kundnummer 17 leder via en extra åtkomstväg till order 1042 och 1044. Samma kundnummer får förekomma i båda orderraderna." width="900" height="410" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/41-indexvag.svg' | relative_url }}" alt="Sökning på kundnummer 17 leder via en extra åtkomstväg till order 1042 och 1044. Samma kundnummer får förekomma i båda beställningarna." width="900" height="410" loading="lazy" decoding="async">
   </div>
   <figcaption><strong>Figur 21.1.</strong> Indexets uppgift är att hjälpa systemet hitta matchande rader. Kundnumret behöver inte vara unikt bland beställningarna. <a href="{{ '/assets/images/41-indexvag.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
@@ -81,7 +81,7 @@ EXPLAIN QUERY PLAN
 SELECT OrderID FROM SalesOrder WHERE CustomerID = 17;
 ```
 
-<code>EXPLAIN QUERY PLAN</code> visar hur SQLite avser att arbeta, inte frågans vanliga orderrader. På denna fråga kan du ofta se det skapade indexets namn. Formuleringen och valet beror på version, statistik och schema; om resultatet avviker är nästa uppgift att läsa planen, inte att tvinga fram en viss text. Kör den vanliga <code>SELECT</code>-frågan separat: ordernumren ska vara 1042 och 1044 oavsett åtkomstväg. Återladdning av startfilen återskapar tabellerna och tar därmed bort det tillagda indexet.
+<code>EXPLAIN QUERY PLAN</code> visar hur SQLite avser att arbeta, inte beställningarna som frågan hämtar. På denna fråga kan du ofta se det skapade indexets namn. Formuleringen och valet beror på version, statistik och schema; om resultatet avviker är nästa uppgift att läsa planen, inte att tvinga fram en viss text. Kör den vanliga <code>SELECT</code>-frågan separat: ordernumren ska vara 1042 och 1044 oavsett åtkomstväg. Återladdning av startfilen återskapar tabellerna och tar därmed bort det tillagda indexet.
 
 Fortsatt läsning: [SQLite – Query Planning](https://www.sqlite.org/queryplanner.html).
 </details>

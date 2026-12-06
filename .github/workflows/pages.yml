@@ -34,6 +34,8 @@ jobs:
           python3 scripts/validate_site.py
           node --check assets/js/theme-toggle.js
           node scripts/test_theme_toggle.js
+          node scripts/test_transaction_lab.js
+          node --check assets/js/figure-viewer.js
 
       - name: Configure Pages
         id: pages

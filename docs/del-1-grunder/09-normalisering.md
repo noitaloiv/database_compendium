@@ -149,7 +149,7 @@ En praktisk tumregel är att varje icke-nyckelattribut ska beskriva nyckeln, hel
 
 <figure class="figure" id="figur-9-1">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 9.1, rulla vid behov i sidled" style="--figure-width: 900px">
-    <img src="{{ '/assets/images/20-normalisering-i-tre-steg.svg' | relative_url }}" alt="Den platta orderrelationen delas först efter partiella beroenden och sedan efter kunduppgifternas transitiva beroende. Slutresultatet är Customer, SalesOrder, Product och OrderLine." width="1160" height="760" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/20-normalisering-i-tre-steg.svg' | relative_url }}" alt="OrderReport delas i tre relationer i 2NF: SalesOrder med kunduppgifter, Product och OrderLine. Därefter delas enbart SalesOrder i Customer och SalesOrder för att avlägsna det transitiva beroendet. Product och OrderLine förblir oförändrade." width="1160" height="760" loading="lazy" decoding="async">
   </div>
   <figcaption><strong>Figur 9.1.</strong> Utgångsrelationen är redan i 1NF. Uppdelningarna för 2NF och 3NF skiljer sedan produkt-, order-, kund- och orderradsfakta åt. <a href="{{ '/assets/images/20-normalisering-i-tre-steg.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
@@ -186,6 +186,8 @@ En uppdelning är inte automatiskt bra bara för att relationerna blir mindre.
 Minst tre frågor behöver prövas.
 
 Först behöver vi kontrollera att uppdelningen är **förlustfri**. Det innebär att de ursprungliga giltiga kombinationerna kan återskapas genom sammanfogning, utan att rader försvinner eller nya, ogrundade kombinationer uppstår. Därefter undersöker vi om viktiga beroenden och verksamhetsregler fortfarande går att upprätthålla. Slutligen läser vi varje ny relation som ett påstående: går det att förklara vad en rad representerar utan att blanda ihop flera oberoende företeelser? Dessa kontroller kompletterar normalformsbedömningen.
+
+I orderexemplet kan vi kontrollera beroendena från `CustomerID`, `OrderID` och `ProductID` i var sin relation: `Customer`, `SalesOrder` respektive `Product`. Beroendet från kombinationen `OrderID + ProductID` kontrolleras i `OrderLine`. Tillsammans med de tidigare antagandena innebär dessa beroenden också att ordernumret bestämmer kunduppgifterna transitivt. Att beroendena bevaras på det här sättet är en annan egenskap än att sammanfogningen är förlustfri; vi behöver undersöka båda.
 
 {: .mistake }
 > Normalisering betyder inte att godtyckligt dela en tabell på mitten. Om
@@ -401,7 +403,7 @@ Efter uppdelningen behåller varje kontroll sitt eget `InspectionID`, sin tidpun
 
 ## Innan du går vidare
 
-Förklara med ett konkret värde varför <code>ProductName</code> flyttas till <code>Product</code> men <code>AgreedUnitPriceOre</code> stannar i <code>OrderLine</code>. De båda prisbegreppen beskriver olika fakta.
+För produkt 501 är listpriset 12 900 öre, medan det avtalade priset på order 1043 är 11 900 öre. Förklara varför <code>ListPriceOre</code> hör hemma i <code>Product</code> medan <code>AgreedUnitPriceOre</code> stannar i <code>OrderLine</code>. Vad skulle hända med den äldre ordern om vi enbart använde dagens listpris?
 
 ## Kontrollfrågor
 

@@ -34,7 +34,7 @@ Vi börjar med att räkna utan SQL. Därefter låter vi databashanteringssysteme
 | 1043 | 501 | 1 | 11900 |
 | 1043 | 503 | 3 | 9900 |
 
-När vi räknar raderna i tabellen får vi fyra, eftersom varje rad beskriver en produkt på en beställning. För att veta hur många kaffeförpackningar som ska packas måste vi däremot läsa antalet på varje rad och lägga ihop värdena: 2 + 1 + 1 + 3 = 7. Samma tabell ger alltså två olika, korrekta svar beroende på om frågan gäller antalet orderrader eller antalet beställda förpackningar.
+När vi räknar raderna i tabellen får vi fyra, eftersom varje rad beskriver en produkt på en beställning. För att veta hur många kaffeförpackningar de registrerade orderraderna omfattar måste vi däremot läsa antalet på varje rad och lägga ihop värdena: 2 + 1 + 1 + 3 = 7. Samma tabell ger alltså två olika, korrekta svar beroende på om frågan gäller antalet orderrader eller antalet beställda förpackningar.
 
 ```sql
 SELECT COUNT(*) AS LineCount, SUM(Quantity) AS TotalQuantity
@@ -45,11 +45,11 @@ FROM OrderLine;
 | ---: | ---: |
 | 4 | 7 |
 
-`COUNT(*)` räknar raderna i underlaget, medan `SUM(Quantity)` adderar deras kvantiteter. De är exempel på **aggregatfunktioner**, alltså funktioner som sammanfattar flera rader till ett värde. Utan `GROUP BY` behandlar frågan här hela underlaget som en grupp och lämnar en enda resultatrad.
+`COUNT(*)` räknar raderna i underlaget, medan `SUM(Quantity)` adderar deras kvantiteter. De är exempel på **aggregatfunktioner**, alltså funktioner som sammanfattar flera rader till ett värde. Utan `GROUP BY` behandlar frågan här hela underlaget som en grupp och lämnar en enda resultatrad. Det betyder inte att sju förpackningar återstår att packa: tre hör till den bekräftade beställningen 1042 och fyra till den redan skickade beställningen 1043. För att besvara en fråga om plockning behöver vi också känna till vilka beställningar eller delar av beställningar som ännu ska packas.
 
 ## 14.2 Samma beräkning för varje produkt
 
-Nordic Brew behöver också kunna skilja mellan produkterna när kaffet ska packas. Vi samlar därför de två orderrader som gäller produkt 501 och summerar deras kvantiteter: två förpackningar på order 1042 och en på order 1043 ger sammanlagt tre. Därefter gör vi samma sak för produkt 502 och 503. Vi använder alltså samma summering som tidigare, men låter den arbeta med en produktgrupp i taget.
+Nordic Brew vill också kunna följa den registrerade beställningsvolymen för varje produkt. Vi samlar därför de två orderrader som gäller produkt 501 och summerar deras kvantiteter: två förpackningar på order 1042 och en på order 1043 ger sammanlagt tre. Därefter gör vi samma sak för produkt 502 och 503. Vi använder alltså samma summering som tidigare, men låter den arbeta med en produktgrupp i taget.
 
 <figure class="figure" id="figur-14-1">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 14.1, rulla vid behov i sidled" style="--figure-width: 900px">
@@ -97,7 +97,7 @@ GROUP BY p.ProductID, p.ProductName
 ORDER BY p.ProductID;
 ```
 
-Kvantiteterna blir fortfarande 3, 1 och 3, eftersom sammanfogningen lägger till ett produktnamn på varje orderrad utan att skapa extra matchningar. Alla rader med produktnummer 501 får samma namn och hamnar därför fortfarande tillsammans. När både nummer och namn ingår i grupperingen kan vi också visa namnet som en beskrivning av gruppen, samtidigt som numret håller isär produkter som eventuellt har samma namn.
+Kvantiteterna blir fortfarande 3, 1 och 3, eftersom sammanfogningen lägger till ett produktnamn på varje orderrad utan att skapa extra matchningar. Alla rader med produktnummer 501 får samma namn och hamnar därför fortfarande tillsammans. När både nummer och namn ingår i grupperingen kan vi också visa namnet som en beskrivning av gruppen, samtidigt som numret identifierar produkten. I Nordic Brews schema är produktnamnet unikt; i ett annat schema där namn får upprepas hindrar produktnumret att olika produkter hamnar i samma grupp.
 
 ## 14.4 <code>WHERE</code> väljer rader, <code>HAVING</code> väljer grupper
 
@@ -262,7 +262,7 @@ ORDER BY c.CustomerID, p.ProductID;
 | 17 | Mira Ek | Brew coffee 500 g | 2 |
 | 24 | Samir Noor | Decaf coffee 250 g | 3 |
 
-En grupp gäller här kombinationen av kund och produkt, inte bara kunden. Produktnumret ingår i grupperingen för att två skilda produkter med samma namn inte ska blandas ihop. Det behöver däremot inte visas när informationsbehovet bara efterfrågar namnet.
+En grupp gäller här kombinationen av kund och produkt, inte bara kunden. Produktnumret ingår i grupperingen för att varje grupp ska avse en bestämd produkt. Här är produktnamnet unikt, men om namn skulle få upprepas i ett annat schema håller numret ändå isär olika produkter. Det behöver däremot inte visas när informationsbehovet bara efterfrågar namnet.
 
 I fråga 1 räknar vi beställningar, vilket inte är samma sak som att räkna orderrader eller förpackningar. Mira har två beställningar: order 1042 innehåller två orderrader med sammanlagt tre förpackningar, medan utkastet 1044 ännu saknar orderrader. Påståendena ”två beställningar”, ”två orderrader” och ”tre förpackningar” är alltså alla förenliga, men de besvarar olika frågor. Ingen av dessa uppgifter visar heller om en betalning har skett.
 </details>

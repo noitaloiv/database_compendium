@@ -76,7 +76,6 @@ html { scrollbar-gutter: stable; }
 
 
 // Bildvisning: förstärk befintliga figurer utan att ändra kapitelkällorna.
-html.figure-viewer-ready figure figcaption a[href$=".svg"] { display: none; }
 .figure-zoom {
   all: unset;
   display: block;

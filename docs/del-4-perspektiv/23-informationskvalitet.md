@@ -78,6 +78,8 @@ Anta i ett separat kontrollfall att Mira beställde två förpackningar, men att
 
 Om felet är att 20 förpackningar registrerades i stället för 2 behöver vi därför komplettera databasens villkor med en kontroll mot själva beställningen. Tydliga inmatningsfält kan minska risken för felskrivning, medan en orderbekräftelse kan ge kunden möjlighet att upptäcka ett kvarvarande fel. När olika underlag ändå säger olika saker behöver någon också ha ansvar för att undersöka skillnaden och besluta vilken uppgift som ska rättas. Kontrollerna kompletterar då varandra, eftersom de fångar olika slags problem.
 
+Även en fråga som använder korrekta registreringar kan ge ett missvisande beslutsunderlag. I [kapitel 14]({{ '/docs/del-2-fragor/sammanfatta-och-gruppera-data/' | relative_url }}) summerade vi sju registrerade kaffeförpackningar, varav fyra redan hörde till en skickad beställning. Beräkningen var korrekt, men den räckte inte för att avgöra vad lagret hade kvar att packa. Här behöver vi granska vilka rader frågan omfattar och vad resultatet betyder, snarare än att rätta de registrerade antalen.
+
 ## 23.4 Saknade uppgifter är inte samma sak som noll
 
 Anta att vikten saknas för vissa paket i en leveransrapport. Det kan verka praktiskt att ersätta de saknade värdena med noll för att kunna summera alla rader, men då ändrar vi också vad rapporten påstår: paketen framstår som viktlösa i stället för ovägda. Totalsumman kan därför bli missvisande samtidigt som underlaget ser mer fullständigt ut än det är.

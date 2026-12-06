@@ -28,7 +28,7 @@ SQL är ett **deklarativt språk**. Det innebär att en fråga huvudsakligen bes
 I detta kapitel arbetar vi med frågor mot en enda tabell. Sammanfogning av flera tabeller behandlas i nästa kapitel.
 
 <aside class="practice-guide" markdown="1">
-**Start i SQLite:** skapa en separat övningsdatabas och läs in [nordicbrew-minimal.sql]({{ '/assets/sql/nordicbrew-minimal.sql' | relative_url }}) enligt [Kör SQL-exemplen]({{ '/docs/arbeta-praktiskt/' | relative_url }}). Underlaget ger 3 kunder, 4 produkter, 3 beställningar och 4 orderrader. Frågorna i avsnitt 12.1–12.10 läser bara data och kan köras i valfri ordning. Överföringsövningen anger en annan startfil. Har du ändrat underlaget tidigare återställer du det genom att läsa in rätt fil igen.
+**Start i SQLite:** skapa en separat övningsdatabas och läs in [nordicbrew-minimal.sql]({{ '/assets/sql/nordicbrew-minimal.sql' | relative_url }}) enligt [Kör SQL-exemplen]({{ '/docs/arbeta-praktiskt/' | relative_url }}). Underlaget ger 3 kunder, 4 produkter, 3 beställningar och 4 orderrader. Frågorna i avsnitt 12.1–12.10 läser bara data. I avsnitt 12.3 finns ett separat exempel om saknade värden som använder [null-intro.sql]({{ '/assets/sql/null-intro.sql' | relative_url }}) i en egen databasfil. Övriga exempel i dessa avsnitt utgår från Nordic Brew. Överföringsövningen anger en annan startfil. Har du ändrat underlaget tidigare återställer du det genom att läsa in rätt fil igen.
 </aside>
 
 ## 12.1 Den grundläggande <code>SELECT</code>-frågan
@@ -124,7 +124,7 @@ Kolumnnamn ska däremot inte skrivas inom enkla citattecken. Uttrycket `'Status'
 
 ### När uppgiften saknas: `NULL`
 
-Ett villkor behöver också kunna hantera att ett värde saknas. Anta att följande fristående övningstabell, `Contact`, innehåller tre kontaktregistreringar. Mira har en adress, Samir har en tom text och Lo har ingen angiven uppgift:
+Ett villkor behöver också kunna hantera att ett värde saknas. **Start:** skapa en separat databasfil, exempelvis `null-lab.db`, och kör [null-intro.sql]({{ '/assets/sql/null-intro.sql' | relative_url }}). Byt tillbaka till Nordic Brews databas när du går vidare till avsnitt 12.4. Anta att följande fristående övningstabell, `Contact`, innehåller tre kontaktregistreringar. Mira har en adress, Samir har en tom text och Lo har ingen angiven uppgift:
 
 | `CustomerID` | `Email` | Tolkning av registreringen |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ WHERE Email IS NULL;
 
 Resultatet är kundnummer 31. Villkoret `Email = NULL` uttrycker inte samma kontroll och ska därför inte användas. Motsatsen, att ett värde finns, skrivs `Email IS NOT NULL`; det villkoret behåller här både 17 och 24. Den tomma texten är ju ett angivet textvärde, även om den inte fungerar som e-postadress.
 
-**Pröva i SQLite:** [null-intro.sql]({{ '/assets/sql/null-intro.sql' | relative_url }}) skapar och återställer just `Contact` i en separat övningsdatabas. Den ändrar inte Nordic Brews kundtabell. Följ [körguiden]({{ '/docs/arbeta-praktiskt/' | relative_url }}) och förutsäg sedan vilka kundnummer följande villkor behåller:
+**Pröva i SQLite:** använd den separata databasen med `Contact` och förutsäg vilka kundnummer följande villkor behåller:
 
 1. `Email = ''`
 2. `Email <> 'mira@example.test'`
@@ -155,7 +155,7 @@ Resultatet är kundnummer 31. Villkoret `Email = NULL` uttrycker inte samma kont
 
 Det första villkoret behåller bara 24, eftersom det söker efter en tom text. Även det andra behåller bara 24: Miras adress är lika med jämförelsevärdet, medan Los saknade adress inte kan bedömas som olik det. Det tredje behåller 17 och 24 eftersom båda har textvärden. Resultaten visar varför ”inte denna adress” och ”ingen adress angiven” är olika frågor.
 
-Senare återkommer skillnaden när [kapitel 14]({{ '/docs/del-2-fragor/sammanfatta-och-gruppera-data/' | relative_url }}) jämför `COUNT(*)` med `COUNT(Email)`. [Kapitel 16]({{ '/docs/del-2-fragor/skapa-tabeller-och-integritetsvillkor/' | relative_url }}) visar i sin tur hur `NOT NULL` och `CHECK` kompletterar varandra när tabellen skapas.
+Senare återkommer skillnaden när [kapitel 14]({{ '/docs/del-2-fragor/sammanfatta-och-gruppera-data/' | relative_url }}) jämför `COUNT(*)` med `COUNT(so.OrderID)` efter en `LEFT JOIN`. [Kapitel 16]({{ '/docs/del-2-fragor/skapa-tabeller-och-integritetsvillkor/' | relative_url }}) visar i sin tur hur `NOT NULL` och `CHECK` kompletterar varandra när tabellen skapas.
 
 </details>
 

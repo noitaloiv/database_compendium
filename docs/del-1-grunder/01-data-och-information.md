@@ -47,6 +47,8 @@ När rubrikerna anger vad varje värde beskriver kan vi läsa raden som att *bes
   <figcaption><strong>Figur 1.1.</strong> Rubriker och enhet gör samma värden möjliga att tolka som en bestämd registrering. <a href="{{ '/assets/images/01-data-far-betydelse.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
+Beloppet visar vad som registrerats för beställningen, men inte om kunden har betalat. För att avgöra det behöver vi också uppgifter om betalningen.
+
 Skillnaden kan fångas med två enkla arbetsdefinitioner:
 
 - **data** är representationer som kan registreras, lagras och bearbetas;

@@ -91,7 +91,7 @@ Vi lämnar nu underfrågorna och bildar två separata resultat:
 <div class="figure-viewport" tabindex="0" role="region" aria-label="Mängddiagram, rulla vid behov i sidled" style="--figure-width: 680px">
 <img src="{{ '/assets/images/21-mangder.svg' | relative_url }}" alt="Venn-diagram: 504 finns bara i A, 501 finns i överlappet mellan A och B, och 502 samt 503 finns bara i B." width="680" height="300" loading="lazy" decoding="async">
 </div>
-<figcaption><strong>Figur 15.1.</strong> A är de dyrare produkterna och B de beställda. Numrens placering visar medlemskap, inte radpar mellan tabeller.</figcaption>
+<figcaption><strong>Figur 15.1.</strong> A är de dyrare produkterna och B de beställda. Numrens placering visar medlemskap, inte radpar mellan tabeller. <a href="{{ '/assets/images/21-mangder.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
 Här passar ett Venn-diagram: ett produktnummer ligger i A, i B eller i båda. Tre operationer väljer olika delar av bilden:
