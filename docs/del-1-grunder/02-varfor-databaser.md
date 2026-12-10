@@ -102,6 +102,8 @@ databasfil har öppnats.
 
 Nordic Brews webbshop omfattar mer än själva databasen. För att en beställning ska kunna tas emot behöver kunden ett gränssnitt att använda, personalen behöver arbetsrutiner och företaget behöver regler för exempelvis priser och leveranser. Det är denna helhet av människor, arbete, regler och teknik som vi kallar ett **informationssystem**.
 
+När du använder Studium, en webbshop eller en internetbank arbetar du normalt inte direkt med databasen. Du använder en applikation, alltså ett program som i sin tur kan hämta och lagra uppgifter via ett databashanteringssystem. När du exempelvis lämnar in en uppgift i Studium behöver programmet hantera information om vem du är, vilken uppgift inlämningen gäller och när den gjordes. Du behöver inte veta hur databasen är organiserad för att kunna göra inlämningen. Det är denna typ av samspel mellan användare, applikation och databas som vi återkommer till i kompendiet.
+
 <figure class="figure" id="figur-2-3">
   <div class="figure-viewport" tabindex="0" role="region" aria-label="Figur 2.3, rulla vid behov i sidled" style="--figure-width: 900px">
     <img src="{{ '/assets/images/14-databas-i-informationssystem.svg' | relative_url }}" alt="Människor och arbetsprocesser, applikation, DBHS och databas ingår tillsammans i ett informationssystem med regler och ansvar." width="1040" height="460" loading="lazy" decoding="async">

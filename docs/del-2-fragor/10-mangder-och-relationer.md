@@ -122,9 +122,7 @@ Här finns en viktig kontrollfråga inför SQL: *betyder en rad samma sak i de b
 
 En databasfråga behöver ofta göra mer än att kombinera två färdiga mängder. För att få fram A måste vi först välja de produkter som uppfyller prisvillkoret och därefter behålla produktnumret. Nästa kapitel beskriver sådana steg med **relationsalgebra**: operationer på relationer som ger nya relationer.
 
-SQL låter oss senare uttrycka dessa frågor i ett databashanteringssystem, men följer inte relationsmodellen i alla avseenden. Om en kund har gjort två beställningar kan till exempel kundnumret komma med två gånger när en SQL-fråga hämtar kundnummer ur beställningarna. Den klassiska relationsalgebrans projektion ger i stället en mängd där samma kundnummer bara förekommer en gång.
-
-SQL skiljer sig också från den klassiska relationsalgebran genom att tillåta `NULL` för saknade uppgifter och `ORDER BY` för sortering. Vi återkommer till båda när de behövs i konkreta frågor. Tills vidare är det framför allt skillnaden mellan en mängd och ett resultat som kan innehålla upprepningar vi behöver bära med oss.
+I nästa kapitel undersöker vi hur vi väljer rader och kolumner och hur flera tabeller kan kombineras. När en relation beskrivs som en mängd förekommer identiska resultatrader bara en gång. I kapitel 12 återkommer vi till hur vi kan uttrycka frågor i ett databashanteringssystem och hantera upprepade resultatrader, saknade uppgifter och sortering.
 
 ## 10.7 Överföringsövning: två läsecirklar
 

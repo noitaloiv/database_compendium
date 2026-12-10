@@ -78,9 +78,7 @@ händelse datumet hör till. Namngivningen bör dessutom vara konsekvent mellan
 tabeller, följa projektets valda språk och undvika tillfälliga
 presentationsnamn som `BlueColumn`.
 
-Modellerna och kodexemplen nedan använder därför engelska identifierare som
-`Customer`, `OrderDate` och `ProductName`, medan förklaringarna är skrivna på
-svenska.
+I kompendiets tabellexempel använder vi därför engelska tabell- och kolumnnamn, såsom `Customer`, `OrderDate` och `ProductName`, medan förklaringarna är skrivna på svenska.
 
 ## 3.3 En cell bör innehålla ett värde
 
@@ -113,14 +111,13 @@ Anta att `Customer` innehåller de tre kunderna från avsnitt 3.1. När Ada Lind
   <figcaption><strong>Figur 3.2.</strong> En ny kund tillför en rad utan att tabellens schema behöver ändras. <a href="{{ '/assets/images/06-schema-och-innehall.svg' | relative_url }}">Visa figuren separat</a>.</figcaption>
 </figure>
 
-Ett förenklat schema kan skrivas:
+För att beskriva en tabells struktur behöver vi inte visa alla rader som finns i tabellen. Vi kan i stället använda följande skrivsätt:
 
 ```text
 Customer(CustomerID, CustomerName, Email)
 ```
 
-Notationen är inte färdig SQL, utan fungerar som ett kompakt sätt att beskriva
-tabellens namn och kolumner innan implementationens detaljer läggs till.
+Först anges tabellens namn, följt av namnen på dess kolumner inom parentes. På så sätt kan vi beskriva vilka uppgifter en tabell är avsedd att innehålla, utan att visa vilka kunder som faktiskt finns registrerade. Detta skrivsätt kommer vi att använda återkommande i kompendiet.
 
 ## 3.5 Vilka värden får förekomma?
 
@@ -134,20 +131,18 @@ De tekniska kategorierna för värden kallas **datatyper**. Exempelvis kan både
 | `Email` | Text | En adress per kund i detta exempel |
 | `OrderDate` | Datumrepresentation | Dagen då ordern registrerades |
 
-Hur reglerna skrivs i SQL behandlas först när tabellerna ska implementeras. I
-detta skede är poängen att datatypen bara utgör en del av strukturen och måste
-kompletteras med den betydelse som verksamheten har gett kolumnen.
+Datatypen är alltså bara en del av reglerna för en kolumn. Att `Quantity` ska innehålla heltal räcker exempelvis inte för att utesluta negativa antal. Vi behöver också ange att antalet ska vara större än noll.
 
 ### När ett värde saknas
 
-Tänk dig att Nordic Brew också vill registrera ett frivilligt telefonnummer. En kund kan då vara känd även om numret saknas. I SQL kan frånvaron markeras med `NULL`, som varken är siffran noll eller texten ”<code>NULL</code>”. Tabellen nedan visar hur ett sådant tillägg skulle kunna se ut; telefonkolumnen ingår inte i våra senare startfiler.
+Tänk dig att Nordic Brew också vill registrera ett frivilligt telefonnummer. En kund kan då vara känd även om numret saknas. I en databas kan vi markera en saknad uppgift med `NULL`. Det betyder att inget värde har angetts. Markeringen skiljer sig från siffran noll och från texten ”<code>NULL</code>”. Tabellen nedan visar ett tänkt tillägg till kundtabellen.
 
 | <code>CustomerID</code> | <code>Phone</code> | Tolkning |
 | ---: | --- | --- |
 | 17 | 070-1111111 | Ett nummer finns registrerat |
 | 24 | <code>NULL</code> | Något nummer har inte registrerats |
 
-Att Samirs telefonnummer saknas berättar ännu inte varför det saknas. Han kanske inte har något nummer, kanske inte vill lämna ut det eller kanske ännu inte har blivit tillfrågad. Vilka av dessa orsaker systemet behöver skilja åt beror på vad registret ska användas till, men ingen av dem motiverar att vi hittar på ett nummer för att fylla cellen. När SQL introduceras återkommer vi till hur sådana saknade uppgifter kan sökas fram.
+Att Samirs telefonnummer saknas berättar ännu inte varför det saknas. Han kanske inte har något nummer, kanske inte vill lämna ut det eller kanske ännu inte har blivit tillfrågad. Vilka av dessa orsaker systemet behöver skilja åt beror på vad registret ska användas till, men ingen av dem motiverar att vi hittar på ett nummer för att fylla cellen. I kapitel 12 återkommer vi till hur vi kan hitta rader där en uppgift saknas.
 
 ## 3.6 Radordningen är inte betydelse
 

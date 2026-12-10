@@ -88,17 +88,15 @@ uppmaning att dela all text i minsta möjliga beståndsdel.
 
 ## 9.3 Andra normalformen: hela nyckeln ska behövas
 
-En relation som redan är i 1NF är i **andra normalformen**, `2NF`, om varje
-icke-nyckelattribut är fullständigt beroende av varje kandidatnyckel. Med icke-nyckelattribut menar vi här ett attribut som inte ingår i någon kandidatnyckel. Regeln
-blir särskilt relevant när nyckeln är sammansatt.
+I `OrderReport` identifieras en orderrad genom kombinationen `OrderID + ProductID`. För att veta produktens namn räcker det att känna till produktnumret. För att veta hur många förpackningar som beställdes behöver vi däremot känna till både ordernumret och produktnumret. Andra normalformen hjälper oss att upptäcka när en uppgift bestäms av bara en del av en kandidatnyckel.
 
-I `OrderReport` består nyckeln av `OrderID + ProductID`, men flera attribut
-behöver bara en del av nyckeln:
+I vårt exempel gäller följande beroenden:
 
 - `OrderDate` och `CustomerID` bestäms av `OrderID`;
 - `ProductName` och `ListPriceOre` bestäms av `ProductID`;
-- `Quantity` och `AgreedUnitPriceOre` behöver däremot både `OrderID` och
-  `ProductID`.
+- `Quantity` och `AgreedUnitPriceOre` behöver däremot både `OrderID` och `ProductID`.
+
+En relation som redan är i 1NF är i **andra normalformen**, `2NF`, om varje icke-nyckelattribut är fullständigt beroende av varje kandidatnyckel. Med icke-nyckelattribut menar vi här ett attribut som inte ingår i någon kandidatnyckel. Regeln blir särskilt relevant när nyckeln är sammansatt.
 
 De partiella beroendena kan tas bort genom att dela upp relationen efter vilket
 faktum attributen beskriver:

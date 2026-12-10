@@ -24,10 +24,11 @@ keywords:
 
 {% include chapter_guide.html %}
 
-I föregående kapitel utgick vi från färdiga tabeller, men innan sådana tabeller kan skapas måste någon avgöra vad de ska representera. Var hör exempelvis en leveransadress hemma, och ska ordet kund bara omfatta personer eller även organisationer? Den typen av frågor kan inte besvaras genom att välja en SQL-datatyp, eftersom de handlar om verksamhetens begrepp snarare än om teknisk
-lagring.
+Hittills har vi utgått från färdiga tabeller. Vi har undersökt hur kunder och beställningar representeras som rader och hur dessa rader kan kopplas samman. Men hur vet vi från början vilka tabeller som behövs, vilka uppgifter de ska innehålla och hur de ska höra samman?
 
-Med **konceptuell modellering** försöker vi reda ut sådana betydelser och beskriva hur de hör ihop. Arbetet börjar i ett avgränsat informationsbehov och hjälper oss att avgöra vad systemet behöver kunna representera. Först därefter väljer vi hur representationen ska genomföras i tabeller och programvara.
+För att besvara dessa frågor behöver vi tillfälligt lämna tabellerna och undersöka den verksamhet som databasen ska stödja. Var hör exempelvis en leveransadress hemma, och ska ordet kund bara omfatta personer eller även organisationer?
+
+Med **konceptuell modellering** beskriver vi vilka företeelser verksamheten behöver information om, vad de betyder och hur de hör samman. Arbetet börjar i ett avgränsat informationsbehov. I kapitel 7 återgår vi till tabellerna och undersöker hur modellen kan omsättas i ett relationsschema.
 
 ## 5.1 En modell är en avsiktlig förenkling
 
@@ -69,7 +70,7 @@ en enskild entitet av den typen.
 
 Det är informationsbehovet som avgör vad som behöver en egen identitet. Därför kan även händelser som bokningar, betalningar och kursregistreringar vara entiteter. Om två bokningar gäller samma person och rum men olika tidpunkter behöver vi kunna skilja dem åt, trots att ingen ny fysisk sak har uppstått.
 
-Vi namnger entitetstyper i singular och använder engelska identifierare:
+Vi namnger entitetstyper i singular och använder engelska namn:
 
 ```text
 CUSTOMER
@@ -79,9 +80,13 @@ PRODUCT
 
 ## 5.4 Attribut och identifierare
 
-Ett **attribut** beskriver en egenskap hos en entitetstyp. För `PRODUCT` kan exempelvis `ProductName` och `ListPriceOre` fungera som attribut, eftersom båda värdena beskriver en bestämd produkt.
+Ett **attribut** beskriver en egenskap hos en entitetstyp. För `PRODUCT` är exempelvis `ProductName` och `ListPriceOre` attribut. Värdena för dessa attribut beskriver en viss produkt.
 
-För att kunna tala om en viss produkt behöver vi dessutom ett sätt att skilja den från andra. En **konceptuell identifierare**, exempelvis `ProductID`, uttrycker hur det görs i modellen. Vi märker den med `ID` för att visa att vi fortfarande beskriver verksamhetens förekomster. Begreppet primärnyckel används senare, när vi bestämmer hur dessa förekomster ska representeras som tabellrader.
+Anta att ett företag säljer två produkter med samma namn men i olika förpackningsstorlekar. Om en anställd vill ändra priset på en av produkterna räcker det inte att ange produktens namn. Vi behöver kunna peka ut exakt vilken produkt som avses.
+
+Ett sätt att göra detta är att ge varje produkt ett unikt produktnummer, `ProductID`. I den konceptuella modellen kallar vi detta för en **konceptuell identifierare** och markerar attributet med `ID`. Markeringen visar att attributet används för att entydigt identifiera en produkt.
+
+När vi i kapitel 7 översätter modellen till ett relationsschema kan denna identifierare väljas som primärnyckel, på motsvarande sätt som vi såg i kapitel 4. Skillnaden är att vi nu beskriver hur produkterna identifieras, innan vi bestämmer hur de ska representeras som tabellrader.
 
 ```text
 PRODUCT
@@ -153,7 +158,7 @@ Orden kund, beställning och produkt ger oss först kandidaterna `CUSTOMER`, `SA
 | <code>Quantity</code> | 2 | 1 | Produkten i en viss beställning |
 | <code>AgreedUnitPriceOre</code> | 12900 | 11900 | Priset som avtalades på respektive orderrad |
 
-Tabellen hjälper oss att pröva placeringen av attributen. Produktnamnet beskriver samma produkt i båda beställningarna, medan antal och avtalat pris kan skilja sig åt. Därför behöver de senare uppgifterna höra till orderraden. Vi har kommit fram till en skillnad i betydelse innan vi har valt några SQL-kolumner eller främmande nycklar.
+Tabellen hjälper oss att pröva placeringen av attributen. Produktnamnet beskriver samma produkt i båda beställningarna, medan antal och avtalat pris kan skilja sig åt. Därför behöver de senare uppgifterna höra till orderraden. Vi har alltså avgjort vad uppgifterna beskriver innan vi har bestämt hur de ska organiseras i tabeller.
 
 ### Steg 4: pröva med ett scenario
 
@@ -222,7 +227,7 @@ I förslaget antar vi att ett besök gäller en patient och en behandlare. Det �
 
 ## Innan du går vidare
 
-Välj en entitetstyp i biblioteksmodellen och ge två enskilda exempel på den. Kontrollera att du kan skilja en bokutgåva från ett fysiskt exemplar utan att börja diskutera SQL.
+Välj en entitetstyp i biblioteksmodellen och ge två enskilda exempel på den. Kontrollera att du kan skilja en bokutgåva från ett fysiskt exemplar utan att behöva bestämma hur de ska lagras i databasen.
 
 ## Kontrollfrågor
 

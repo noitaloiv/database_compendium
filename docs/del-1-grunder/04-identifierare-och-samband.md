@@ -128,7 +128,9 @@ avvisas. Denna princip kallas **referentiell integritet** och innebär att en
 hänvisning måste leda till en befintlig rad, såvida frånvaro inte uttryckligen
 är tillåten.
 
-Den främmande nyckeln kontrollerar att hänvisningen leder till en befintlig kund, men kan inte avgöra om användaren valde rätt kund. Om order 1045 av misstag kopplas till kund 24 i stället för kund 17 godkänns hänvisningen därför i båda fallen: båda kunderna finns. För att upptäcka misstaget behövs ett underlag som visar vem som faktiskt gjorde beställningen.
+Föreställ dig nu att Mira (kund 17) ringer in beställning 1045. En anställd registrerar beställningen i företagets ordersystem, men råkar välja Samir (kund 24) i exempelvis en rullgardinsmeny. Programmet använder då kundnummer 24 när beställningen sparas i databasen. Den anställde behöver inte själv arbeta med databastabellerna.
+
+Eftersom kund 24 finns i kundtabellen godkänner databashanteringssystemet hänvisningen, förutsatt att övriga regler är uppfyllda. Den främmande nyckeln säkerställer att beställningen hänvisar till en befintlig kund, men kan inte ensam avgöra om det är rätt kund. För att upptäcka felet behöver vi exempelvis jämföra registreringen med ett ursprungligt beställningsunderlag som visar att Mira gjorde beställningen.
 
 ## 4.5 När en identifierare består av flera värden
 

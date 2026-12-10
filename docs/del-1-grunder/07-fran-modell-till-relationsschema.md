@@ -34,18 +34,14 @@ När vi gör översättningen behöver vi hela tiden kontrollera att verksamhete
 
 ## 7.1 Samma verksamhet på två nivåer
 
-Den konceptuella modellen beskriver *vilka företeelser som är betydelsefulla*
-och *vilka regler som förbinder dem*. Ett logiskt relationsschema beskriver i
-stället hur samma betydelse organiseras som relationer, nycklar och
-hänvisningar. Ordet *logisk* markerar att vi fortfarande bortser från detaljer
-som filplacering, index och lagringsformat.
+Den konceptuella modellen beskriver vilka företeelser verksamheten behöver information om och hur de hör samman. I ett logiskt relationsschema bestämmer vi hur samma information ska organiseras i relationer, attribut och nycklar. Vi beskriver tabellernas struktur och regler, men har ännu inte bestämt hur databashanteringssystemet ska lagra och hantera uppgifterna rent tekniskt.
 
 | Fråga | Konceptuell modell | Logiskt relationsschema |
 | --- | --- | --- |
 | Vad beskrivs? | Entitetstyper och associationer | Relationer och attribut |
 | Hur identifieras något? | Konceptuell identifierare, märkt `ID` | Vald primärnyckel, märkt `PK` |
 | Hur uttrycks samband? | Namngiven association med multiplicitet | Främmande nyckel och integritetsvillkor |
-| Vad visas inte ännu? | Tabeller, SQL-typer och främmande nycklar | Index, filstruktur och andra lagringsdetaljer |
+| Vad behöver vi inte bestämma ännu? | Tabellstruktur och främmande nycklar | Tekniska detaljer om lagring och åtkomst |
 
 Nivåerna konkurrerar alltså inte med varandra. Den logiska modellen bygger
 vidare på den konceptuella och gör dess regler möjliga att realisera i en
@@ -53,7 +49,7 @@ relationsdatabas.
 
 ### Tre nivåer, med möjlighet att gå tillbaka
 
-En konceptuell fråga kan vara om ett registrerat besök är samma företeelse som en bokning eller om skillnaden behöver bevaras. Den logiska frågan gäller sedan vilka relationer och hänvisningar som kan representera beslutet. När schemat implementeras tillkommer val av SQL-typer och villkor i ett bestämt DBHS, och vid fysisk utformning även exempelvis index och åtkomstvägar.
+En konceptuell fråga kan vara om ett registrerat besök är samma företeelse som en bokning eller om skillnaden behöver bevaras. Den logiska frågan gäller sedan vilka tabeller och hänvisningar som kan representera beslutet. På den fysiska nivån arbetar vi med hur uppgifterna lagras och hämtas i ett visst databashanteringssystem. Hur tabellerna skapas och hur lagring och åtkomst kan utformas behandlas längre fram i kompendiet.
 
 Dessa nivåer ger en användbar arbetsordning, men bildar inte en enkelriktad kedja där ett tidigare beslut blir orörligt. Om testdata visar att en kund kan ha två roller som modellen blandar ihop behöver vi återvända till begreppen, även om tabellerna redan har skapats.
 
@@ -158,10 +154,13 @@ Nordic Brews `OrderLine` följer samma mönster. Relationen kopplar en
 
 ## 7.5 En-till-en kräver ett motiverat val
 
-Ett en-till-en-samband ger ofta fler än en rimlig tabellutformning. Återvänd
-till exemplet där en anställd får ha högst ett skåp och varje skåp får vara
-tilldelat högst en anställd. Om skåpen finns även när de inte är tilldelade kan
-följande lösning vara lämplig:
+Ett en-till-en-samband ger ofta fler än en rimlig tabellutformning. Återvänd till exemplet där en anställd får ha högst ett skåp och varje skåp får vara tilldelat högst en anställd. Om skåpen finns även när de inte är tilldelade kan vi låta varje skåprad hänvisa till den anställde som använder skåpet.
+
+Anta att skåp 12 tilldelas anställd 7. En främmande nyckel gör att vi kan följa hänvisningen till den anställde, men skulle ensam också tillåta att skåp 13 hänvisade till samma person. Vi behöver därför en ytterligare regel: samma anställdnummer får inte anges på flera skåprader. I relationsschemat uttrycker vi den regeln som `UNIQUE: AssignedEmployeeID`.
+
+Ett ledigt skåp saknar däremot en tilldelad anställd. Då kan `AssignedEmployeeID` innehålla `NULL`, på samma sätt som ett telefonnummer kan saknas i exemplet i kapitel 3. Flera skåp får vara lediga samtidigt; unikhetsregeln gäller de angivna anställdnumren.
+
+Vi kan sammanfatta lösningen så här:
 
 ```text
 Employee(EmployeeID, EmployeeName)
@@ -172,8 +171,6 @@ PK: LockerID
 FK: AssignedEmployeeID -> Employee.EmployeeID
 UNIQUE: AssignedEmployeeID
 ```
-
-Anta att skåp 12 tilldelas anställd 7. Den främmande nyckeln gör att vi kan följa hänvisningen till den anställde, men skulle ensam också tillåta att skåp 13 hänvisade till samma person. Därför behövs även `UNIQUE` på `AssignedEmployeeID`, så att en anställd kan få högst ett skåp. När ett skåp är ledigt representeras frånvaron av en tilldelning med `NULL`. Det ska förstås som att något värde inte har angetts, inte som anställd nummer noll.
 
 Det hade också varit möjligt att placera `LockerID` i `Employee`. Vilket val
 som är bäst beror bland annat på vilken av entitetstyperna som kan finnas utan

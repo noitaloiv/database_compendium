@@ -179,9 +179,10 @@ För varje resultat bör åtminstone följande frågor kunna besvaras:
 
 Den sista frågan är särskilt viktig. Relationer har ingen inneboende radordning. Att rader råkar visas i stigande nummerordning innebär därför inte att samma ordning gäller nästa gång frågan körs. Om ordningen har betydelse måste den anges uttryckligen när frågan senare formuleras i SQL.
 
-### Hur samma tanke uttrycks i SQL
+<details class="answer" markdown="1">
+<summary>Förhandsvisning (valfri): Hur samma tanke uttrycks i SQL</summary>
 
-Följande jämförelse är en första karta. Du behöver inte skriva syntaxen på egen hand ännu; nästa kapitel går igenom den mot en körbar databas.
+Du behöver inte läsa detta avsnitt för att förstå relationsoperationerna eller lösa kapitlets grundövningar. Nästa kapitel introducerar SQL steg för steg. Här kan du, om du vill, se hur samma fråga kommer att uttryckas.
 
 | Avsikt | Relationsalgebra | Motsvarande steg i SQL |
 | --- | --- | --- |
@@ -198,6 +199,8 @@ WHERE Active = 1 AND ListPriceOre < 12000;
 ```
 
 Resultatet innehåller Espresso blend 250 g med priset 8900 och Decaf coffee 250 g med priset 9900. Deras inbördes visningsordning är inte bestämd av frågan. Vill vi dessutom presentera resultatet i prisordning behöver vi senare lägga till `ORDER BY ListPriceOre`.
+
+</details>
 
 ## 11.7 Stanna upp och förutsäg
 

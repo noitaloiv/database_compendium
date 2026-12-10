@@ -145,14 +145,11 @@ Samma resonemang hjälper oss att förstå Nordic Brews orderrader. Att en order
 
 Vi kan läsa modellen genom att följa en beställning från kund till produkt. Beställningen görs av exakt en `CUSTOMER`, men kunden kan ha funnits i registret redan innan någon order lades. En `SALES_ORDER` får också finnas som utkast utan produkter och kan därför innehålla noll eller flera `ORDER_LINE`. När en orderrad väl skapas hör den till exakt en order och avser exakt en `PRODUCT`. Produkten kan i sin tur finnas i sortimentet även om ingen ännu har beställt den.
 
-`CustomerID` ritas inte in i `SALES_ORDER` i denna modell, eftersom det är en
-teknisk lösning som blir aktuell först när modellen översätts till tabeller. På
-den konceptuella nivån uttrycks verksamhetssambandet i stället direkt genom
-associationen `places`.
+I kapitel 4 använde vi `CustomerID` i tabellen `SalesOrder` för att visa vilken kund som gjort en beställning. I den konceptuella modellen uttrycker vi samma samband genom associationen `places` mellan `CUSTOMER` och `SALES_ORDER`. Vi behöver därför inte lägga till kundnumret som ett attribut i `SALES_ORDER` i just denna modell. I kapitel 7 ser vi hur associationen kan representeras med en främmande nyckel.
 
 ## 6.6 Samma multiplicitet med Crow's Foot
 
-Crow's Foot uttrycker samma fyra intervall med grafiska ändmarkörer där en cirkel betyder noll, ett kort tvärstreck betyder ett och den tregrenade ”foten” betyder många. Vid en associationsände kombineras sedan två symboler: den inre symbolen, närmast linjens mitt, anger minimum/deltagande, medan symbolen närmast entitetstypen anger
+Crow's Foot är ett alternativt sätt att rita samma verksamhetsregler. Det innebär inte att vi behöver lära oss nya typer av associationer. Notationen uttrycker samma fyra intervall med grafiska ändmarkörer där en cirkel betyder noll, ett kort tvärstreck betyder ett och den tregrenade ”foten” betyder många. Vid en associationsände kombineras sedan två symboler: den inre symbolen, närmast linjens mitt, anger minimum/deltagande, medan symbolen närmast entitetstypen anger
 maximum/kardinalitet.
 
 <figure class="figure">
